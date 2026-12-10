@@ -1,0 +1,66 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run test
+      - if: runner.os == 'Linux'
+        run: bunx playwright install --with-deps chromium
+      - if: runner.os == 'Linux'
+        run: bun run test:ui
+      - if: runner.os == 'Linux' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: console-browser-check
+          path: dist/ui-check/
+          if-no-files-found: ignore
+          retention-days: 7
+      - run: bun run package
+
+  release-readiness:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+      - name: Check tracked files and reachable history
+        shell: bash
+        run: |
+          set -euo pipefail
+          pattern='(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{35,}|sk-(proj-|or-v1-)?[A-Za-z0-9_-]{32,}|AKIA[A-Z0-9]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)'
+          while IFS= read -r revision; do
+            if git grep -IlE "$pattern" "$revision" -- .; then
+              echo "Potential credential detected in tracked text."
+              exit 1
+            else
+              test "$?" -eq 1
+            fi
+            if git ls-tree -r --name-only "$revision" | grep -E '(^|/)(gateway\.json|gateway\.backup-[^/]+\.json|local-credentials\.json|[^/]+\.sqlite(-wal|-shm)?|\.env)$|^(state|node_modules|dist)/'; then
+              echo "Private runtime path detected in history."
+              exit 1
+            fi
+          done < <(git rev-list HEAD)
+          echo "Tracked paths and high-confidence credential signatures checked."
+      - name: Audit locked dependencies
+        run: bun audit
+      - name: Clean source installation
+        run: bun scripts/check-install.ts

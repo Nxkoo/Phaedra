@@ -1,0 +1,110 @@
+name: Release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phaedra-release
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require successful CI for the release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          count="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&status=success" --jq '.workflow_runs | length')"
+          test "$count" -gt 0
+      - name: Create draft for exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="$(node -p 'require("./release/manifest.json").tag')"
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+            test "$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+            echo "Reusing draft for this exact commit"
+          else
+            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+              echo "Tag already exists; refusing to reuse"
+              exit 1
+            fi
+            gh release create "$TAG" --target "$GITHUB_SHA" --draft --prerelease --title "Phaedra $TAG" --notes-file release/NOTES.md
+          fi
+  package:
+    needs: prepare
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run test
+      - run: bun run package
+      - name: Stage verified portable bundle in draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="$(node -p 'require("./release/manifest.json").tag')"
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          test "$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+          gh release upload "$TAG" dist/*.tar.gz dist/*.tar.gz.sha256 --clobber
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify all bundles and publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="$(node -p 'require("./release/manifest.json").tag')"
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          test "$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+          mkdir assets
+          gh release download "$TAG" --pattern '*.tar.gz' --pattern '*.tar.gz.sha256' --dir assets
+          cd assets
+          shopt -s nullglob
+          bundles=(*.tar.gz)
+          test "${#bundles[@]}" -eq 3
+          for platform in linux win32 darwin; do
+            matches=(phaedra-"$TAG"-"$platform"-*.tar.gz)
+            test "${#matches[@]}" -eq 1
+          done
+          for bundle in "${bundles[@]}"; do
+            sha256sum -c "$bundle.sha256"
+            archive_root="$bundle"
+            archive_root="${archive_root%.tar.gz}"
+            tar -xOf "$bundle" "$archive_root/BUILD.json" > build.json
+            test "$(node -p 'require("./build.json").commit')" = "$GITHUB_SHA"
+          done
+          rm -f build.json
+          sha256sum *.tar.gz > SHA256SUMS.txt
+          cd ..
+          gh release upload "$TAG" assets/SHA256SUMS.txt --clobber
+          gh release edit "$TAG" --draft=false --prerelease

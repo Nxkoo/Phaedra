@@ -1,0 +1,10 @@
+{
+  "tag": "v0.1.0-rc.1",
+  "channel": "prerelease",
+  "revision": 1,
+  "requirePlatforms": [
+    "linux",
+    "win32",
+    "darwin"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "name": "phaedra",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "bin": {
+    "phaedra": "src/index.ts"
+  },
+  "scripts": {
+    "start": "bun src/index.ts serve",
+    "dev": "bun --watch src/index.ts serve",
+    "dev:ui": "bunx --bun vite",
+    "build:ui": "bunx --bun vite build",
+    "cli": "bun src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint src ui/src test scripts vite.config.ts",
+    "format": "biome format --write src ui/src test scripts vite.config.ts",
+    "check": "bun run typecheck && bun run lint && bun run format:check && bun run build:ui",
+    "test": "bun test test",
+    "package": "bun scripts/package.ts",
+    "setup": "bun scripts/setup.ts",
+    "up": "bun src/index.ts up",
+    "token": "bun src/index.ts token",
+    "doctor": "bun src/index.ts doctor",
+    "format:check": "biome format src ui/src test scripts vite.config.ts",
+    "test:ui": "bun scripts/check-ui.ts",
+    "reconfigure": "bun scripts/setup.ts --reconfigure",
+    "openapi": "bun src/index.ts openapi"
+  },
+  "dependencies": {
+    "hono": "4.13.23",
+    "zod": "4.6.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@scalar/api-reference": "1.87.1",
+    "@tailwindcss/vite": "4.2.2",
+    "@types/bun": "1.4.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "playwright": "1.58.2",
+    "tailwindcss": "4.2.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.2"
+  },
+  "description": "Local-first AI inference gateway with unified APIs, model routing, and a minimal control plane.",
+  "author": "Nxkoo",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nxkoo/Phaedra.git"
+  },
+  "homepage": "https://github.com/Nxkoo/Phaedra"
+}

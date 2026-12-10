@@ -1,0 +1,31 @@
+{
+  "port": 8787,
+  "maxConcurrent": 1,
+  "maxQueue": 12,
+  "totalTimeoutMs": 35000,
+  "timeoutMs": 30000,
+  "maxAttempts": 3,
+  "allowCloudFallback": false,
+  "providers": [
+    {
+      "id": "opencode",
+      "type": "opencode",
+      "baseUrl": "http://127.0.0.1:4096",
+      "authorized": false,
+      "localInference": false,
+      "tokenEnv": "OPENCODE_PASSWORD",
+      "models": [
+        "PROVIDER_ID/MODEL_ID"
+      ],
+      "free": false,
+      "approximate": true,
+      "capabilities": {
+        "streaming": false,
+        "tools": false,
+        "jsonSchema": false,
+        "jsonObject": true,
+        "multimodal": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "port": 8787,
+  "maxConcurrent": 1,
+  "maxQueue": 12,
+  "queueTimeoutMs": 10000,
+  "timeoutMs": 60000,
+  "totalTimeoutMs": 65000,
+  "allowCloudFallback": false,
+  "maxAttempts": 3,
+  "providers": [
+    {
+      "id": "lmstudio",
+      "type": "openai",
+      "baseUrl": "http://127.0.0.1:1234/v1",
+      "models": [
+        "REPLACE_WITH_EXACT_MODEL_ID"
+      ],
+      "free": false,
+      "localInference": true
+    }
+  ]
+}
