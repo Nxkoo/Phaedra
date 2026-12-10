@@ -19,6 +19,8 @@ For console changes, run `bunx playwright install chromium` and `bun run test:ui
 
 Run `bun run package` to verify the native portable bundle for your platform. Automated tests use synthetic local providers; do not add live credentials or paid inference to the test suite.
 
+The [wiki](https://github.com/Nxkoo/Phaedra/wiki) is generated from `README.md`, `SECURITY.md` and `docs/` by `scripts/wiki.ts` on every push to `main`. Edit those files, not the wiki; a new document in `docs/` must also be added to the guide list in that script.
+
 Never commit `gateway.json`, secrets, runtime state, or model data. See [SECURITY.md](SECURITY.md) for security-sensitive reports.
 
 By contributing, you agree that your contributions are licensed under the repository's [MIT license](LICENSE).
