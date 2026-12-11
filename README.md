@@ -240,7 +240,8 @@ The same `phaedra` command ships in portable builds and runs from source as `bun
 | --- | --- |
 | `phaedra serve [--port <n>]` | Start the gateway (default command) |
 | `phaedra up` | Start the gateway and a managed OpenCode server, if configured |
-| `phaedra status` · `phaedra stop` | Check or gracefully stop the running gateway |
+| `phaedra status` | Show gateway health and the Dashboard, API and Docs URLs |
+| `phaedra stop` | Gracefully stop the running gateway |
 | `phaedra init [--reconfigure]` | Create or replace the configuration interactively |
 | `phaedra doctor` | Check provider reachability and configured models |
 | `phaedra config validate [file]` | Validate a configuration without starting |

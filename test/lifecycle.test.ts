@@ -1,8 +1,9 @@
-import test, { type TestContext } from './helpers.ts';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { ensureLocalCredentials } from '../src/local-credentials.ts';
+import test, { type TestContext } from './helpers.ts';
 
 const entry = resolve('src/index.ts');
 
@@ -65,7 +66,7 @@ async function workspace(t: TestContext) {
   }
   reader.releaseLock();
   assert.match(banner, /http:\/\/127\.0\.0\.1:\d+\/v1/);
-  return { dir, cli, run, server };
+  return { dir, cli, run, server, env };
 }
 
 test('serve, status and stop manage one gateway end to end', async (t) => {
@@ -73,7 +74,22 @@ test('serve, status and stop manage one gateway end to end', async (t) => {
 
   const running = await cli('status', '--json');
   assert.equal(running.code, 0, running.out);
-  assert.equal(JSON.parse(running.out).info.pid, server.pid);
+  const { info } = JSON.parse(running.out);
+  assert.equal(info.pid, server.pid);
+
+  const status = await cli('status');
+  assert.equal(status.code, 0, status.out);
+  const base = 'http://127.0.0.1:' + info.port;
+  for (const [label, url] of [
+    ['Dashboard', base + '/'],
+    ['API', base + '/v1'],
+    ['Docs', base + '/docs'],
+  ]) {
+    assert.ok(
+      status.out.split('\n').some((line) => line.trim().startsWith(label) && line.trim().endsWith(url)),
+      status.out,
+    );
+  }
 
   const second = await cli('serve');
   assert.equal(second.code, 1);
@@ -90,6 +106,46 @@ test('serve, status and stop manage one gateway end to end', async (t) => {
 
   assert.equal((await cli('status')).code, 3);
   assert.equal((await cli('stop')).code, 0);
+});
+
+test('two concurrent up commands recover an orphaned lock and start exactly one gateway', async (t) => {
+  const { dir, cli, server, env } = await workspace(t);
+  ensureLocalCredentials(dir, env);
+  const lock = join(dir, 'state', 'usage.sqlite.lock');
+
+  server.kill('SIGKILL');
+  await server.exited;
+  assert.equal(readFileSync(lock, 'utf8').trim(), String(server.pid));
+
+  // With port 0, the state lock itself must prevent both gateways from starting.
+  const contenders = Array.from({ length: 2 }, () =>
+    Bun.spawn([process.execPath, entry, 'up'], { cwd: dir, env, stdout: 'ignore', stderr: 'pipe' }),
+  );
+  t.after(async () => {
+    for (const process of contenders) if (process.exitCode === null) process.kill('SIGKILL');
+    await Promise.all(contenders.map((process) => process.exited));
+  });
+
+  let loser = contenders.find((process) => process.exitCode !== null);
+  for (let attempt = 0; !loser && attempt < 250; attempt++) {
+    await Bun.sleep(20);
+    loser = contenders.find((process) => process.exitCode !== null);
+  }
+  assert.ok(loser, 'one of the concurrent up commands must exit');
+  assert.equal(loser.exitCode, 1);
+  assert.match(await new Response(loser.stderr).text(), /Phaedra is already running/);
+  const winner = contenders.find((process) => process !== loser);
+  assert.ok(winner);
+  let status = await cli('status', '--json');
+  for (let attempt = 0; status.code !== 0 && attempt < 50; attempt++) {
+    await Bun.sleep(20);
+    status = await cli('status', '--json');
+  }
+  assert.equal(status.code, 0, status.out);
+  assert.equal(JSON.parse(status.out).info.pid, winner.pid);
+  assert.equal(readFileSync(lock, 'utf8').trim(), String(winner.pid));
+  assert.equal((await cli('stop')).code, 0);
+  assert.equal(await winner.exited, 0);
 });
 
 test('stop refuses without the token, and --force terminates and cleans up', async (t) => {

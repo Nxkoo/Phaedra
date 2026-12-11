@@ -1,15 +1,15 @@
-import { readLocalCredentials } from '../../local-credentials.ts';
 import { validateConfig } from '../../contracts.ts';
+import { readLocalCredentials } from '../../local-credentials.ts';
 import { startGateway } from '../../server.ts';
 import { invoke, logFlags, loggerFromFlags, readConfigFile, urls } from '../context.ts';
 import {
-  openCodeCommand,
-  openCodeWorkspace,
   managedPort,
-  portOccupied,
+  openCodeCommand,
   openCodeEnv,
-  waitForOpenCode,
+  openCodeWorkspace,
+  portOccupied,
   stopChild,
+  waitForOpenCode,
 } from '../opencode.ts';
 import type { Command } from '../program.ts';
 
@@ -55,7 +55,7 @@ export const up: Command = {
         console.log('OpenCode authenticated and ready.');
       }
       if (cancel.signal.aborted) return;
-      gateway = await startGateway({ logger, onShutdown: () => cancel.abort() });
+      gateway = await startGateway({ logger, onShutdown: () => cancel.abort(), recoverStaleLocks: true });
       const at = urls(gateway.port);
       console.log('Dashboard: ' + at.console);
       console.log('API: ' + at.api);

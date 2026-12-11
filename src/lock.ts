@@ -1,5 +1,7 @@
-import { mkdirSync, openSync, readFileSync, writeFileSync, closeSync, unlinkSync } from 'node:fs';
+import { Database } from 'bun:sqlite';
+import { closeSync, mkdirSync, openSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+
 const code = (e: unknown) => (e instanceof Error && 'code' in e ? e.code : undefined);
 
 /** True if a process with this PID exists (signal 0 only probes). */
@@ -8,7 +10,7 @@ export function processAlive(pid: number) {
     process.kill(pid, 0);
     return true;
   } catch (e) {
-    return code(e) === 'EPERM';
+    return code(e) !== 'ESRCH';
   }
 }
 
@@ -33,25 +35,40 @@ export class StateLockedError extends Error {
 export function readLockPid(lockPath: string): number | undefined {
   try {
     const pid = Number(readFileSync(lockPath, 'utf8').trim());
-    return Number.isInteger(pid) && pid > 0 ? pid : undefined;
+    return Number.isInteger(pid) && pid > 0 && pid <= 0x7fffffff ? pid : undefined;
   } catch {
     return undefined;
   }
 }
 
-export function acquireStateLock(path: string) {
+/** Serialize changes to the PID file. SQLite releases the transaction lock on process exit. */
+export function withStateLockGuard<T>(path: string, action: () => T): T {
+  const guard = new Database(path + '.lock-guard.sqlite');
+  try {
+    guard.run('PRAGMA busy_timeout = 2000');
+    return guard.transaction(action).immediate();
+  } finally {
+    guard.close();
+  }
+}
+
+export function acquireStateLock(path: string, recoverStale = false) {
   const lock = path + '.lock';
   mkdirSync(dirname(lock), { recursive: true });
+  return withStateLockGuard(path, () => createStateLock(lock, recoverStale));
+}
+
+function createStateLock(lock: string, recoverStale: boolean) {
   let fd: number;
   try {
     fd = openSync(lock, 'wx', 0o600);
   } catch (e) {
-    if (code(e) === 'EEXIST') {
-      // Never remove the lock automatically: a reused PID could make a live owner look dead.
-      const pid = readLockPid(lock);
-      throw new StateLockedError(lock, pid, pid === undefined || processAlive(pid));
-    }
-    throw e;
+    if (code(e) !== 'EEXIST') throw e;
+    const pid = readLockPid(lock);
+    const alive = pid === undefined || processAlive(pid);
+    if (!recoverStale || alive || readLockPid(lock) !== pid) throw new StateLockedError(lock, pid, alive);
+    unlinkSync(lock);
+    fd = openSync(lock, 'wx', 0o600);
   }
   try {
     writeFileSync(fd, String(process.pid) + '\n');

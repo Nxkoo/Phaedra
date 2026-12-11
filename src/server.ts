@@ -1,12 +1,12 @@
-import { setting } from './environment.ts';
-import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { createGateway } from './http/app.ts';
 import { validateConfig } from './contracts.ts';
-import { StateLockedError, acquireStateLock } from './lock.ts';
+import { setting } from './environment.ts';
+import { createGateway } from './http/app.ts';
 import { applyLocalCredentials } from './local-credentials.ts';
-import { silentLogger, type Logger } from './logger.ts';
+import { acquireStateLock, StateLockedError } from './lock.ts';
+import { type Logger, silentLogger } from './logger.ts';
 import { VERSION } from './version.ts';
 
 export interface StartOptions {
@@ -15,6 +15,8 @@ export interface StartOptions {
   logger?: Logger;
   /** Called when `phaedra stop` asks the gateway to shut down. */
   onShutdown?: () => void;
+  /** Reclaim PID files whose owners have exited. */
+  recoverStaleLocks?: boolean;
 }
 
 /** Where a running gateway describes itself for `phaedra status` and `phaedra stop`. */
@@ -67,7 +69,12 @@ function lockedMessage(e: StateLockedError, runtimeFile: string) {
  * Loads configuration and credentials, takes the state locks and starts listening on
  * 127.0.0.1. Resolves once the socket is bound; `close()` drains and releases everything.
  */
-export async function startGateway({ port, logger = silentLogger, onShutdown }: StartOptions = {}) {
+export async function startGateway({
+  port,
+  logger = silentLogger,
+  onShutdown,
+  recoverStaleLocks,
+}: StartOptions = {}) {
   applyLocalCredentials();
   const configFile = setting('CONFIG') || 'gateway.json';
   const raw = JSON.parse(await readFile(configFile, 'utf8'));
@@ -76,8 +83,8 @@ export async function startGateway({ port, logger = silentLogger, onShutdown }: 
   let legacyUnlock = () => {};
   let unlock: () => void;
   try {
-    if (existsSync(legacyStateFile)) legacyUnlock = acquireStateLock(legacyStateFile);
-    unlock = acquireStateLock(stateFile);
+    if (existsSync(legacyStateFile)) legacyUnlock = acquireStateLock(legacyStateFile, recoverStaleLocks);
+    unlock = acquireStateLock(stateFile, recoverStaleLocks);
   } catch (e) {
     legacyUnlock();
     if (e instanceof StateLockedError) throw Error(lockedMessage(e, runtimeFile));

@@ -1,11 +1,11 @@
 import { rmSync } from 'node:fs';
 import { setting } from '../../environment.ts';
 import { readLocalCredentials } from '../../local-credentials.ts';
-import { processAlive, readLockPid } from '../../lock.ts';
-import { readRuntime, statePaths, type RuntimeInfo } from '../../server.ts';
-import { readConfigFile } from '../context.ts';
+import { processAlive, readLockPid, withStateLockGuard } from '../../lock.ts';
+import { type RuntimeInfo, readRuntime, statePaths } from '../../server.ts';
+import { readConfigFile, urls } from '../context.ts';
 import { dim, failure, green, printJSON, red, success, table, warning } from '../output.ts';
-import { UsageError, type Command } from '../program.ts';
+import { type Command, UsageError } from '../program.ts';
 
 type State =
   | { state: 'running'; healthy: boolean; info: RuntimeInfo }
@@ -40,7 +40,7 @@ function uptime(since: string) {
 
 export const status: Command = {
   name: 'status',
-  summary: 'Show whether the gateway is running, where, and since when',
+  summary: 'Show gateway health, Dashboard, API and Docs URLs, and uptime',
   description: 'Exit codes: 0 running and healthy, 1 running but not answering, 3 not running.',
   flags: [{ name: 'json', description: 'Print the status as JSON' }],
   async run({ flags }) {
@@ -52,6 +52,7 @@ export const status: Command = {
       if (s.staleLock) console.log(warning('Stale lock left by a crashed gateway: ' + s.staleLock));
     } else if ('info' in s) {
       const i = s.info;
+      const addresses = urls(i.port);
       console.log(
         (s.healthy ? green('●') : red('●')) + ' Phaedra is running' + (s.healthy ? '' : ' but not answering'),
       );
@@ -59,7 +60,9 @@ export const status: Command = {
         table(
           ['', ''],
           [
-            ['URL', 'http://127.0.0.1:' + i.port],
+            ['Dashboard', addresses.console],
+            ['API', addresses.api],
+            ['Docs', addresses.docs],
             ['PID', String(i.pid)],
             ['Uptime', uptime(i.startedAt)],
             ['Version', i.version],
@@ -146,8 +149,10 @@ export const stop: Command = {
     process.kill(pid);
     if (await waitForExit(pid, lock, 5000)) {
       // A killed gateway cannot release its own files; we confirmed it is gone, so do it here.
-      if (readLockPid(lock) === pid) rmSync(lock, { force: true });
-      if (readRuntime(runtimeFile)?.pid === pid) rmSync(runtimeFile, { force: true });
+      withStateLockGuard(stateFile, () => {
+        if (readRuntime(runtimeFile)?.pid === pid) rmSync(runtimeFile, { force: true });
+        if (readLockPid(lock) === pid) rmSync(lock, { force: true });
+      });
       console.log(success('Terminated PID ' + pid));
       return 0;
     }
