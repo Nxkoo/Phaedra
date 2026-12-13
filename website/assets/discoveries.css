@@ -1,6 +1,6 @@
 /* Secret routes are page-local. Until earned, there is no extra navigation or layout. */
 [data-relay-glint] button[aria-selected="true"] {
-  text-shadow: 0 0 10px #eeeeeead;
+  text-shadow: 0 0 10px #adceefad;
 }
 .relay-key {
   display: flex;
@@ -76,8 +76,8 @@
   border-radius: 8px;
   border: 1px solid var(--line);
   background:
-    radial-gradient(#383838 0.7px, transparent 1px) center / 13px 13px,
-    #0e0e0e;
+    radial-gradient(#343d47 0.7px, transparent 1px) center / 13px 13px,
+    #0f1215;
 }
 .relay-stars {
   height: 254px;
@@ -86,7 +86,7 @@
   content: "";
   width: 180px;
   height: 180px;
-  border: 1px solid #747474;
+  border: 1px solid #617489;
   border-radius: 50%;
   position: absolute;
   top: 38px;
@@ -97,7 +97,7 @@
   top: 118px;
   width: 24px;
   height: 24px;
-  background: #a0a0a0;
+  background: #939eac;
   clip-path: polygon(50% 0, 58% 40%, 100% 50%, 58% 60%, 50% 100%, 42% 60%, 0 50%, 42% 40%);
 }
 .relay-stars button {
@@ -105,7 +105,7 @@
   height: 44px;
   position: absolute;
   border-radius: 50%;
-  border-color: #747474;
+  border-color: #617489;
   background: var(--surface);
   font: 0.95rem / 1 var(--mono);
 }
@@ -132,7 +132,7 @@
   background: var(--ink);
   border-color: white;
   color: var(--base);
-  box-shadow: 0 0 28px #fff4;
+  box-shadow: 0 0 28px #adceef40;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -149,7 +149,7 @@
   font: clamp(1.85rem, 10vw, 2.75rem) / 2 var(--mono);
   padding-inline: 0;
   width: 100%;
-  background: linear-gradient(#2d2d2d, #222 49%, #141414 50%, #202020 51%, #282828);
+  background: linear-gradient(#293b4c, #191d22 49%, #0f1215 50%, #191d22 51%, #20252b);
 }
 .relay-port button:hover {
   border-color: var(--ink);

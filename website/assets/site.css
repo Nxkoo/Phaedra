@@ -1,10 +1,12 @@
 :root {
-  --base: #101010;
-  --surface: #161616;
-  --raised: #222;
-  --line: #2c2c2c;
-  --ink: #ededed;
-  --muted: #a0a0a0;
+  --base: #0d0f12;
+  --surface: #13161a;
+  --raised: #191d22;
+  --line: #2a2e34;
+  --ink: #f3f5f7;
+  --muted: #939eac;
+  --accent: #adceef;
+  --highlight: #1c2c3c;
   --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   color-scheme: dark;
@@ -17,14 +19,14 @@
 * {
   box-sizing: border-box;
   scrollbar-width: thin;
-  scrollbar-color: #454545 transparent;
+  scrollbar-color: #41464f transparent;
 }
 ::selection {
-  background: #dedede;
-  color: #111;
+  background: var(--accent);
+  color: var(--base);
 }
 :focus-visible {
-  outline: 2px solid #aaa;
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 [hidden],
@@ -100,7 +102,7 @@ kbd,
   font-family: var(--mono);
 }
 p {
-  color: #b7b7b7;
+  color: #b4bbc5;
   text-wrap: pretty;
 }
 .shell {
@@ -113,7 +115,7 @@ p {
   left: 1rem;
   padding: 0.5rem;
   background: #fff;
-  color: #111;
+  color: #0d0f12;
   z-index: 6;
 }
 .skip:focus {
@@ -168,7 +170,7 @@ nav,
 .top-right {
   gap: 32px;
   font-size: 0.9rem;
-  color: #b6b6b6;
+  color: #b4bbc5;
   font-weight: 500;
 }
 .top-right {
@@ -187,7 +189,7 @@ dialog form a svg {
 }
 .search-trigger {
   gap: 9px;
-  border: 1px solid #363636;
+  border: 1px solid #343a42;
   border-radius: 7px;
   background: var(--surface);
   color: var(--muted);
@@ -200,7 +202,7 @@ dialog form a svg {
 }
 kbd {
   padding: 0 6px;
-  border: 1px solid #404040;
+  border: 1px solid #464e58;
   line-height: 19px;
   border-radius: 4px;
   margin-left: 12px;
@@ -248,14 +250,14 @@ kbd {
 .version {
   gap: 10px;
   font-size: 0.82rem;
-  color: #bbb;
+  color: #b4bbc5;
   width: fit-content;
 }
 .version span {
   font: 12px / 1 var(--mono);
-  color: #dedede;
+  color: #adceef;
   background: var(--raised);
-  border: 1px solid #383838;
+  border: 1px solid #343a42;
   border-radius: 5px;
   padding: 6px 8px;
 }
@@ -269,7 +271,7 @@ kbd {
 }
 .button {
   border-radius: 8px;
-  border: 1px solid #3b3b3b;
+  border: 1px solid #343a42;
   gap: 10px;
   padding: 12px 21px;
   font-size: 0.97rem;
@@ -278,9 +280,9 @@ kbd {
   background: var(--surface);
 }
 .primary {
-  color: #161616;
-  background: #f3f3f3;
-  border-color: #f3f3f3;
+  color: #13161a;
+  background: #e7eff7;
+  border-color: #e7eff7;
 }
 .hero small {
   display: block;
@@ -304,7 +306,7 @@ footer {
   gap: 7px;
   font-size: 0.94rem;
   font-weight: 500;
-  color: #cecece;
+  color: #c8d9e7;
 }
 .switcher {
   gap: 22px;
@@ -319,14 +321,14 @@ footer {
   padding: 11px 0 14px;
 }
 .switcher button[aria-selected="true"] {
-  color: #fafafa;
-  border-color: #ededed;
+  color: var(--ink);
+  border-color: var(--accent);
 }
 .shot {
   display: block;
   position: relative;
   padding: 7px;
-  border: 1px solid #3c3c3c;
+  border: 1px solid #343a42;
   border-radius: 14px;
   background: var(--raised);
   cursor: zoom-in;
@@ -343,15 +345,15 @@ footer {
   position: absolute;
   right: 20px;
   bottom: 20px;
-  background: #181818;
-  border: 1px solid #444;
+  background: #141a21;
+  border: 1px solid #464e58;
   padding: 10px;
   border-radius: 6px;
 }
 figcaption {
   justify-content: space-between;
   gap: 10px;
-  color: #bbb;
+  color: #b4bbc5;
   margin: 16px 0 10px;
   font-size: 0.94rem;
 }
@@ -374,7 +376,7 @@ figcaption {
 }
 .samples,
 .snippet {
-  border: 1px solid #353535;
+  border: 1px solid #343a42;
   border-radius: 10px;
   background: var(--surface);
   overflow: hidden;
@@ -397,7 +399,7 @@ figcaption {
 dialog button {
   color: var(--ink);
   font: 13px / 1.5 var(--font);
-  border: 1px solid #424242;
+  border: 1px solid #464e58;
   border-radius: 6px;
   padding: 4px 10px;
   white-space: nowrap;
@@ -407,12 +409,12 @@ pre {
   overflow-wrap: anywhere;
   padding: 0 20px 20px;
   font: 14px / 1.65 var(--mono);
-  color: #d6d6d6;
+  color: #d7deea;
 }
 :not(pre) > code {
   font-size: 0.9em;
-  color: #e5e5e5;
-  background: #242424;
+  color: #dce7f3;
+  background: #20252b;
   padding: 2px 5px;
   border-radius: 4px;
   overflow-wrap: anywhere;
@@ -451,9 +453,9 @@ dialog {
   max-height: 84dvh;
   width: min(580px, 92vw);
   border-radius: 12px;
-  background: #191919;
+  background: #191d22;
   color: var(--ink);
-  border: 1px solid #444;
+  border: 1px solid #464e58;
   padding: 0;
 }
 dialog::backdrop {
@@ -462,7 +464,7 @@ dialog::backdrop {
 dialog form {
   gap: 16px;
   padding: 12px 18px;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid #2a2e34;
 }
 dialog form label,
 dialog form button {
@@ -526,16 +528,16 @@ dialog form button {
   [data-copy]:hover,
   dialog button:hover,
   #results a:hover {
-    background: #292929;
-    border-color: #636363;
+    background: #20252b;
+    border-color: #626d7b;
   }
   .primary:hover {
-    background: #dadada;
-    border-color: #dadada;
+    background: #cbdff1;
+    border-color: #cbdff1;
   }
   .more a:hover h3,
   .repo:hover {
-    color: #bbb;
+    color: #b4bbc5;
   }
 }
 @media (max-width: 980px) {
@@ -628,7 +630,7 @@ dialog form button {
     top: 100%;
     right: 0;
     left: 0;
-    background: #161616;
+    background: #13161a;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
@@ -812,7 +814,7 @@ dialog form button {
   font-weight: 400;
   display: block;
   padding: 7px 12px;
-  color: #aaa;
+  color: #adceef;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -824,7 +826,7 @@ dialog form button {
 }
 .doc-nav [aria-current="page"],
 .doc-nav a:hover {
-  background: var(--raised);
+  background: var(--highlight);
   color: var(--ink);
 }
 .nav-label {
@@ -839,7 +841,7 @@ dialog form button {
   margin-top: 0;
 }
 .toc a {
-  border-left: 1px solid #313131;
+  border-left: 1px solid #2a2e34;
   font-size: 0.86rem;
 }
 .toc a:hover,
@@ -851,7 +853,7 @@ dialog form button {
   padding-left: 0;
 }
 .eyebrow {
-  color: #aaa;
+  color: #adceef;
   font-size: 0.84rem;
 }
 article {
@@ -864,7 +866,7 @@ article h1 {
 }
 article .lead {
   font-size: 1.13rem;
-  color: #bdbdbd;
+  color: #b4bbc5;
   line-height: 1.6;
 }
 article h2 {
@@ -883,7 +885,7 @@ article ul {
   font-size: 1rem;
   line-height: 1.75;
   margin: 14px 0;
-  color: #c5c5c5;
+  color: #bdc6d2;
 }
 article ul {
   padding-left: 1.2rem;
@@ -895,7 +897,7 @@ article p a,
 article li a {
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: #858585;
+  text-decoration-color: #687b91;
   color: var(--ink);
 }
 article p a:hover,
@@ -907,9 +909,9 @@ article .snippet,
   margin: 24px 0;
 }
 .note {
-  border-left: 2px solid #7d7d7d;
+  border-left: 2px solid #37516b;
   padding: 16px 22px;
-  background: #181818;
+  background: #141a21;
   border-radius: 0 8px 8px 0;
 }
 .note p {
@@ -929,7 +931,7 @@ article .snippet,
   flex-direction: column;
   gap: 4px;
   font-size: 1rem;
-  color: #dedede;
+  color: #adceef;
 }
 .pager a:last-child {
   text-align: right;

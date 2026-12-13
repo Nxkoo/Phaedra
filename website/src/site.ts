@@ -45,7 +45,7 @@ export function layout(title: string, description: string, route: string, conten
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#101010">
+  <meta name="theme-color" content="#0d0f12">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>${esc(title)}</title>

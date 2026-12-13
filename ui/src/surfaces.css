@@ -29,7 +29,7 @@
 }
 .chart-panel .empty {
   flex: 1;
-  background: radial-gradient(circle, #242424 0.7px, transparent 0.9px) 50% / 16px 16px;
+  background: radial-gradient(circle, #23292f 0.7px, transparent 0.9px) 50% / 16px 16px;
 }
 .signals {
   padding: 0 var(--pad) 15px;
@@ -101,7 +101,7 @@
   max-width: 40px;
   contain: size;
   padding-inline: 2px;
-  color: var(--accent);
+  color: #a7c9e9;
   transition: opacity 0.15s;
 }
 .pulses button svg {
@@ -623,7 +623,7 @@
   flex: 1;
   min-height: 0;
   font: 13px / 1.65 var(--mono);
-  color: var(--secondary);
+  color: #c8d9e7;
   padding: 16px var(--pad);
   border-radius: 0;
   overflow: auto;

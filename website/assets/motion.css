@@ -94,7 +94,7 @@ article h2:target::before {
   height: 100%;
   pointer-events: none;
   fill: none;
-  stroke: #ededed;
+  stroke: var(--accent);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -192,7 +192,7 @@ article h2:target::before {
     position: absolute;
     inset: 0;
     height: 1px;
-    background: linear-gradient(90deg, transparent, #ccc, transparent);
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
     animation: search-scan 900ms ease-out;
     opacity: 0;
   }
@@ -213,7 +213,7 @@ article h2:target::before {
       position: absolute;
       inset: auto 0 -1px;
       height: 1px;
-      background: #aaa;
+      background: var(--accent);
       transform-origin: left;
       animation: reading linear both;
       animation-timeline: scroll(root block);

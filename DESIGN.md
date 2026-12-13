@@ -7,7 +7,7 @@ Phaedra is a local AI gateway. The dashboard is the operator's workspace, not a 
 Developers running local models or explicitly authorized cloud relays. Give a readable summary first and the exact ID, time base, policy or failure second. Use “configured,” “measured,” “unknown,” and “not captured” precisely. Never say a model is healthy because it is listed.
 
 ## Identity
-Use the Switchfold mark in [the brand guide](docs/BRAND.md): two route folds and a distinct packet, not a literal initial. Match the website palette: #101010 background, #161616 surface, #222222 raised surface, #2c2c2c border, #ededed text and #a0a0a0 muted text. Focus and selection use neutral greys, not a brand hue. Green, amber and red indicate real statuses with text. Use monospace for actual addresses, IDs, technical values and code. The product site may animate its diagram; the operator console should not distract from diagnostics.
+Use the Switchfold mark in [the brand guide](docs/BRAND.md): two route folds and a distinct packet, not a literal initial. Keep the approved console palette in both surfaces: #0d0f12 background, #13161a surface, #191d22 raised surface, #2a2e34 border, #f3f5f7 text, #939eac muted text and #adceef focus accents. Green, amber and red indicate real statuses with text. Use monospace for actual addresses, IDs, technical values and code. The product site may animate its diagram; the operator console should not distract from diagnostics.
 
 ## Information architecture
 - **Operations:** current snapshot, scheduler pressure, coverage and the next useful action.
