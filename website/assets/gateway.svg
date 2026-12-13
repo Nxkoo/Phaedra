@@ -1,0 +1,140 @@
+<svg viewBox="0 0 620 476" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <title>Phaedra · a packet crossing the gateway</title>
+  <defs>
+    <radialGradient id="falloff">
+      <stop offset=".54" stop-color="white"/><stop offset="1"/>
+    </radialGradient>
+    <mask id="field"><ellipse cx="310" cy="238" rx="328" ry="240" fill="url(#falloff)"/></mask>
+    <radialGradient id="light">
+      <stop offset=".45" stop-color="#e8e8e8" stop-opacity=".1"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="24" height="13.72" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".7" fill="#606060"/><circle cx="13" cy="7.86" r=".7" fill="#606060"/>
+    </pattern>
+    <pattern id="machined" width="2" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <path d="M.5 0V3" stroke="#fff" stroke-width=".6" opacity=".085"/>
+    </pattern>
+    <linearGradient id="top" x1="0" y1=".2" x2=".8" y2=".9">
+      <stop stop-color="#767676"/><stop offset=".15" stop-color="#414141"/><stop offset=".55" stop-color="#232323"/>
+      <stop offset=".86" stop-color="#181818"/><stop offset="1" stop-color="#212121"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1=".7" x2="1" y2=".3">
+      <stop stop-color="#555"/><stop offset=".18" stop-color="#fff"/><stop offset=".53" stop-color="#858585"/>
+      <stop offset=".8" stop-color="#eee"/><stop offset="1" stop-color="#444"/>
+    </linearGradient>
+    <linearGradient id="wall">
+      <stop stop-color="#222"/><stop offset=".04" stop-color="#555"/><stop offset=".07" stop-color="#363636"/>
+      <stop offset=".42" stop-color="#1c1c1c"/><stop offset=".49" stop-color="#202020"/><stop offset=".52" stop-color="#353535"/>
+      <stop offset=".84" stop-color="#242424"/><stop offset=".97" stop-color="#111"/><stop offset="1" stop-color="#1e1e1e"/>
+    </linearGradient>
+    <linearGradient id="inlay" x1="0" y1=".15" x2="1" y2=".85">
+      <stop stop-color="#d4d4d4"/><stop offset=".25" stop-color="#fff"/><stop offset=".7" stop-color="#f4f4f4"/>
+      <stop offset=".88" stop-color="#bebebe"/><stop offset="1" stop-color="#e7e7e7"/>
+    </linearGradient>
+    <linearGradient id="flux">
+      <stop stop-color="#535353"/><stop offset=".14" stop-color="#b7b7b7"/><stop offset=".38" stop-color="#f8f8f8"/>
+      <stop offset=".71" stop-color="#fff"/><stop offset=".95" stop-color="#777"/><stop offset="1" stop-color="#333"/>
+    </linearGradient>
+    <filter id="bloom" x="-20%" y="-80%" width="140%" height="260%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <path id="axis" d="M-5 0H5M0 -5V5" stroke="#909090" stroke-width=".9"/>
+    <path id="lid" d="M156 170Q144 164 156 158L298 77Q310 70 322 77L464 158Q476 164 464 170L322 251Q310 258 298 251Z"/>
+    <path id="front" d="M150 164Q150 167 156 170L298 251Q310 258 322 251L464 170Q470 167 470 164"/>
+    <path id="shell" d="M150 164V188Q150 191 156 194L298 275Q310 282 322 275L464 194Q470 191 470 188V164Z"/>
+    <g id="layer">
+      <use href="#shell" fill="url(#wall)" stroke="#494949"/>
+      <use href="#front" y="23" stroke="#777"/>
+      <use href="#front" y="20.5" stroke="#141414" stroke-width="1.5"/>
+      <use href="#lid" fill="url(#top)" stroke="url(#lip)"/>
+      <use href="#lid" fill="url(#machined)"/>
+      <use href="#front" stroke="url(#lip)" stroke-width="1.3"/>
+    </g>
+    <g id="bus">
+      <use href="#shell" fill="#0d0d0d" stroke="#333"/>
+      <use href="#front" y="14" stroke="#fff" stroke-width="9" filter="url(#bloom)" opacity=".65"/>
+      <use href="#front" y="14" stroke="url(#flux)" stroke-width="2.5"/>
+      <use href="#front" y="17" stroke="#777" stroke-width=".6"/>
+    </g>
+    <g id="pin">
+      <ellipse rx="3.5" ry="2.1" fill="#121212" stroke="#7b7b7b" stroke-width=".7"/>
+      <path d="M-1.7 1L1.7 -1" stroke="#777"/>
+    </g>
+    <g id="port">
+      <rect width="19" height="11" rx="1.5" stroke="#666" stroke-width=".8" fill="#121212"/>
+      <path d="M4 8V4h11v4" stroke="#535353"/>
+      <path d="M6 5H13" stroke="#bbb"/>
+    </g>
+    <path id="fins" d="M0 0v11m5-11v11m5-11v11m5-11v11m5-11v11m5-11v11m5-11v11m5-11v11m5-11v11m5-11v11m5-11v11m5-11v11m5-11v11m5-11v11m5-11v11m5-11v11"/>
+    <g id="vents" stroke-width="2.6" stroke-linecap="round">
+      <use href="#fins" x="1.2" y="1" stroke="#434343"/>
+      <use href="#fins" stroke="#0c0c0c"/>
+    </g>
+    <g id="pilot" stroke-linecap="round">
+      <path d="M0 0h31" stroke="#111" stroke-width="6"/>
+      <path d="M3 0h17" stroke="#fff" stroke-width="2.1"/>
+    </g>
+    <g id="studs">
+      <use href="#pin" x="176" y="164"/><use href="#pin" x="444" y="164"/>
+      <use href="#pin" x="310" y="88"/><use href="#pin" x="310" y="240"/>
+    </g>
+    <path id="switchfold" d="M2 26V15C2 7.5 7.5 2 15 2H30L22 10H16C12 10 10 12 10 16V18ZM30 6V17C30 24.5 24.5 30 17 30H2L10 22H16C20 22 22 20 22 16V14ZM12 16L16 12L20 16L16 20Z"/>
+  </defs>
+
+  <g mask="url(#field)">
+    <path d="M0 0H620V476H0Z" fill="url(#grid)" opacity=".78"/>
+    <ellipse cx="310" cy="216" rx="312" ry="226" fill="url(#light)"/>
+    <g stroke="#414141">
+      <use href="#lid" transform="translate(-96 62) scale(1.31)" stroke-dasharray="3 6"/>
+      <use href="#lid" transform="translate(-43.4 76) scale(1.14)"/>
+      <path d="M310 0V76M310 382V476M150 95V346M470 95V346M88 164H532M88 291H532" stroke="#777" stroke-width=".75" stroke-dasharray="2 5"/>
+      <path d="M22 90L95 132H129L165 153M101 41V75L195 129M34 29L114 75V87L199 136M18 61L90 102H148L195 129"/>
+      <path d="M22 332L92 292H120L156 271M66 405L179 340V324L195 315M128 447V399L232 339M11 357L97 308H128L154 293"/>
+      <path d="M626 88L515 152H494L466 168M623 152L531 205H506L466 228M553 46V73L440 138M501 24L501 68L414 118"/>
+      <path d="M635 373L515 304H490L463 289M594 391L466 318H444M548 441V394L425 324M510 439L510 392L412 336"/>
+    </g>
+    <g stroke="#5d5d5d">
+      <path d="M32 77L104 118H137L181 143"/>
+      <path d="M24 375L113 324H147L173 309"/>
+      <path d="M470 190L508 168H534L606 127"/>
+      <path d="M460 304L482 317H505L611 378M457 60L416 84H391L362 101M92 379L158 341H179L204 327"/>
+    </g>
+    <g stroke="#ededed" opacity=".8">
+      <path d="M87 108L104 118H129M98 333L113 324H135M486 181L508 168H523M505 317L538 336M159 341H179L188 336"/>
+    </g>
+    <g fill="#eee" stroke="#141414">
+      <circle cx="137" cy="118" r="2.6"/><circle cx="147" cy="324" r="2.6"/><circle cx="534" cy="168" r="2.6"/>
+      <circle cx="114" cy="87" r="2.6"/><circle cx="416" cy="84" r="2.6"/><circle cx="510" cy="392" r="2.6"/>
+    </g>
+    <use href="#axis" x="150" y="105"/><use href="#axis" x="470" y="105"/>
+    <use href="#axis" x="150" y="353"/><use href="#axis" x="470" y="353"/>
+    <use href="#axis" x="310" y="28"/><use href="#axis" x="310" y="432"/>
+  </g>
+
+  <use href="#layer" y="104"/>
+  <use href="#pilot" transform="matrix(1 .57 0 1 175 296)"/>
+  <use href="#vents" transform="matrix(1 -.57 0 1 367 334)"/>
+  <g transform="matrix(1 .57 0 1 227 320)">
+    <use href="#port"/><use href="#port" x="25"/>
+  </g>
+  <use href="#bus" transform="translate(24.8 94) scale(.92)"/>
+  <use href="#layer" y="52"/>
+  <use href="#vents" transform="matrix(1 .57 0 1 172 236)"/>
+  <g transform="matrix(1 -.57 0 1 350 292)">
+    <use href="#port"/><use href="#port" x="25"/><use href="#port" x="50"/><use href="#port" x="75"/>
+  </g>
+  <use href="#bus" transform="translate(24.8 42) scale(.92)"/>
+  <use href="#layer"/>
+  <g transform="matrix(1 .57 0 1 175 192)">
+    <use href="#pilot"/>
+    <path d="M94 0h.01m6 0h.01m6 0h.01" stroke="#bbb" stroke-linecap="round" stroke-width="3"/>
+  </g>
+  <use href="#vents" transform="matrix(1 -.57 0 1 367 230)"/>
+  <use href="#studs"/>
+  <use href="#lid" transform="translate(40.3 21.3) scale(.87)" stroke="#141414" stroke-width="1.6"/>
+  <use href="#lid" transform="translate(40.3 22.3) scale(.87)" stroke="#999" stroke-opacity=".38" stroke-width=".9"/>
+  <g transform="matrix(3.1 1.77 -3.1 1.77 310 106)">
+    <use href="#switchfold" y=".4" x=".4" fill="#0d0d0d" stroke="#151515" stroke-width=".45"/>
+    <use href="#switchfold" fill="url(#inlay)"/>
+  </g>
+</svg>

@@ -9,7 +9,9 @@ export const serve: Command = {
   description:
     "Serves the API, the console and the API reference until Ctrl+C or 'phaedra stop'.\n" +
     "Providers must already be running; use 'phaedra up' to also manage a local OpenCode server.\n" +
-    'Logs go to stderr, one line per request, with metadata only (never prompts or tokens).',
+    'Logs go to stderr, one line per request, with metadata only (never prompts or tokens).\n' +
+    'To show the last 100 inference responses in the console, set "captureRequestMetadata": true in ' +
+    'gateway.json before starting. This window is off by default, held in memory and reset on restart.',
   flags: [
     { name: 'port', short: 'p', value: '<port>', description: 'Listen port (overrides config `port`)' },
     ...logFlags,

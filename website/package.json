@@ -1,0 +1,15 @@
+{
+  "name": "phaedra-website",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "scripts": {
+    "build": "bun src/build.ts",
+    "preview": "bun src/preview.ts",
+    "test": "bun test ./checks/site.test.ts",
+    "test:browser": "bun src/build.ts && bun checks/browser.ts && bun checks/motion.ts && bun checks/discoveries.ts",
+    "dev": "bun src/live.ts"
+  }
+}

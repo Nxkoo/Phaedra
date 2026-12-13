@@ -9,6 +9,7 @@ const rootKeys = [
   'totalTimeoutMs',
   'maxAttempts',
   'allowCloudFallback',
+  'captureRequestMetadata',
   'providers',
   'routes',
 ];

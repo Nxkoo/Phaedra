@@ -37,12 +37,15 @@ The previous configuration is saved under `state/config-backups/`. To restore it
 | totalTimeoutMs | timeoutMs | Total request deadline |
 | maxAttempts | 3 | Maximum attempts per request |
 | allowCloudFallback | false | Permit authorized cloud models in virtual routes |
+| captureRequestMetadata | false | Keep up to 100 recent inference metadata records in this process, visible in authenticated Traffic |
 | providers | Required | Provider configuration list |
 | routes | Optional | Custom phaedra/* model routes |
 | stateFile | state/usage.sqlite | Local ledger path |
 | legacyStateFile | Optional | Legacy JSON ledger to import |
 
 Values are validated on startup. Use the dashboard to validate and export a redacted configuration draft; it does not modify the running configuration. Restart to apply edits.
+
+Enable `captureRequestMetadata` only if you want the Traffic workspace to track calls from gateway clients. Restarting discards the in-memory records. This never stores prompts or responses and does not change quotas or provider authorization.
 
 ## Providers
 

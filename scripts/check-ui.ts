@@ -46,8 +46,8 @@ async function checkOverviewLayout(page: Page, width: number, height: number) {
     () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
   );
   const layout = await page.evaluate(() => {
-    const brand = document.querySelector('aside .shell-header')?.getBoundingClientRect();
-    const header = document.querySelector('header.shell-header')?.getBoundingClientRect();
+    const brand = document.querySelector('header .brand')?.getBoundingClientRect();
+    const header = document.querySelector('header.masthead')?.getBoundingClientRect();
     const main = document.querySelector('main');
     return {
       brandBottom: brand?.bottom,
@@ -58,12 +58,18 @@ async function checkOverviewLayout(page: Page, width: number, height: number) {
       availableHeight: main?.clientHeight ?? 0,
     };
   });
-  assert.equal(layout.brandBottom, layout.headerBottom, JSON.stringify(layout));
+  assert.ok(
+    layout.brandBottom && layout.headerBottom && layout.brandBottom <= layout.headerBottom,
+    JSON.stringify(layout),
+  );
   assert.ok(layout.pageHeight <= height + 1 && layout.pageWidth <= width + 1, JSON.stringify(layout));
   assert.ok(layout.contentHeight <= layout.availableHeight + 1, JSON.stringify({ width, height, ...layout }));
 }
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  headless: true,
+  channel: process.env.PHAEDRA_BROWSER_CHANNEL || undefined,
+});
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
   const pageErrors: string[] = [];
@@ -74,17 +80,17 @@ try {
     }
   });
   await page.goto('http://127.0.0.1:' + server.port);
-  await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Connect to gateway', exact: true }).waitFor();
   assert.equal(await page.title(), 'Phaedra');
   const background = await page
     .locator('html')
     .evaluate((element) => getComputedStyle(element).backgroundColor);
-  assert.equal(background, 'rgb(16, 16, 16)');
+  assert.equal(background, 'rgb(13, 15, 18)');
   const scrollbars = await page.locator('html').evaluate((element) => {
     const style = getComputedStyle(element);
     return { color: style.scrollbarColor, width: style.scrollbarWidth };
   });
-  assert.deepEqual(scrollbars, { color: 'rgb(69, 69, 69) rgba(0, 0, 0, 0)', width: 'thin' });
+  assert.deepEqual(scrollbars, { color: 'rgb(65, 70, 79) rgba(0, 0, 0, 0)', width: 'thin' });
   assert.equal(calls, 0);
   await page.getByLabel('Gateway token', { exact: true }).fill('incorrect');
   await page.getByRole('button', { name: 'Connect', exact: true }).click();
@@ -99,12 +105,22 @@ try {
   await page.screenshot({ path: output + '/overview.png' });
 
   const nav = page.getByRole('navigation', { name: 'Console' });
+  await nav.getByRole('button', { name: 'Traffic', exact: true }).click();
+  await page.getByText('Gateway capture is off', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Browser history' }).click();
+  await page.getByText('No requests yet', { exact: true }).waitFor();
   await nav.getByRole('button', { name: 'Providers', exact: true }).click();
   await page.getByRole('heading', { name: 'Providers', exact: true }).first().waitFor();
   await page.screenshot({ path: output + '/providers.jpg', quality: 78 });
-  await nav.getByRole('button', { name: 'Models', exact: true }).click();
+  await nav.getByRole('button', { name: 'Routing', exact: true }).click();
   await page.getByRole('heading', { name: 'Virtual routes', exact: true }).waitFor();
   await page.screenshot({ path: output + '/models.jpg', quality: 78 });
+  await page.getByRole('button', { name: 'Tools', exact: true }).click();
+  await page.getByText('No matching models', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await page.getByRole('button', { name: 'Schema', exact: true }).click();
+  await page.getByRole('button', { name: 'phaedra/local', exact: true }).click();
+  await page.getByRole('button', { name: 'Test route' }).waitFor();
   await page.getByLabel('Search models').fill('example-model');
   await page.getByRole('button', { name: 'fixture/example-model', exact: true }).click();
   await page.getByRole('dialog').waitFor();
@@ -116,7 +132,7 @@ try {
     .filter({ hasText: 'fixture/example-model' })
     .getByRole('button', { name: 'Try', exact: true })
     .click();
-  await page.getByRole('heading', { name: 'Playground', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Request Lab', exact: true }).waitFor();
   const submit = page.getByRole('button', { name: 'Run inference', exact: true });
   assert.equal(await submit.isEnabled(), false);
   const limit = page.getByRole('spinbutton', { name: 'Max output tokens' });
@@ -152,11 +168,16 @@ try {
   await page.getByText('400 Error', { exact: true }).first().waitFor();
   assert.equal(calls, 2);
 
-  await nav.getByRole('button', { name: 'Configuration', exact: true }).click();
+  await nav.getByRole('button', { name: 'Settings', exact: true }).click();
   const editor = page.getByRole('textbox', { name: 'Configuration JSON' });
   assert.ok((await editor.inputValue()).includes('example-model'));
   assert.ok(!(await editor.inputValue()).includes(token));
   await page.screenshot({ path: output + '/configuration.jpg', quality: 78 });
+  await page.getByRole('button', { name: 'Enable in draft' }).click();
+  assert.equal(JSON.parse(await editor.inputValue()).captureRequestMetadata, true);
+  await page.getByRole('button', { name: 'Running', exact: true }).click();
+  assert(!JSON.parse(await page.locator('pre.editor').innerText()).captureRequestMetadata);
+  await page.getByRole('button', { name: 'Draft', exact: true }).click();
   await editor.fill('{invalid}');
   await page.getByRole('button', { name: 'Validate', exact: true }).click();
   await page.getByRole('button', { name: 'Validate', exact: true }).waitFor();
@@ -174,13 +195,13 @@ try {
   assert.ok(!('token' in exported));
   assert.equal(calls, 2);
 
-  await nav.getByRole('button', { name: 'Overview', exact: true }).click();
+  await nav.getByRole('button', { name: 'Operations', exact: true }).click();
   await checkOverviewLayout(page, 1366, 768);
   await checkOverviewLayout(page, 1618, 928);
   await page.screenshot({ path: output + '/overview-requests.png' });
   await page.screenshot({ path: output + '/overview.jpg', quality: 78 });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Operations', exact: true }).waitFor();
   await page.screenshot({ path: output + '/mobile.png', fullPage: true });
   const overflow = await page.evaluate(() => ({
     viewport: window.innerWidth,

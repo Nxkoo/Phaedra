@@ -1,0 +1,318 @@
+/* A moving line is the common cue for a route, a selection and a reading position. */
+:root {
+  --settle: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --move: 180ms var(--settle);
+}
+
+.desktop-links a,
+.foot nav a,
+.switcher [role="tab"],
+article h2,
+#matches {
+  position: relative;
+}
+.desktop-links a::after,
+.foot nav a::after,
+.switcher [role="tab"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+.desktop-links a[aria-current]::after,
+:is(.desktop-links, .foot nav) a:focus-visible::after {
+  transform: none;
+}
+.switcher [role="tab"]::after {
+  height: 2px;
+  bottom: -2px;
+}
+.switcher [role="tab"][aria-selected="true"] {
+  border-color: transparent;
+}
+.switcher [aria-selected="true"]::after {
+  transform: none;
+}
+.switcher button:focus-visible,
+:is(.toc, .doc-nav) a:focus-visible,
+.snippet pre:focus-visible {
+  outline-offset: -2px;
+}
+#results a:focus-visible,
+#matches:is([data-state="empty"], [data-state="error"]) {
+  color: var(--ink);
+  background: var(--raised);
+}
+#matches {
+  overflow: clip;
+}
+#search:focus-within {
+  border-color: #626262;
+}
+.snippet-label > span {
+  overflow-wrap: anywhere;
+}
+[data-copy] {
+  min-width: 6.4em;
+  flex-shrink: 0;
+}
+.snippet-label [data-copy="copied"] {
+  color: var(--base);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+[data-copy="copied"]::before {
+  content: "";
+  display: inline-block;
+  margin-right: 7px;
+  width: 5px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+[data-copy="selected"] {
+  border-color: var(--muted);
+}
+article h2:target::before {
+  content: "";
+  position: absolute;
+  inset: 0.15em auto 0.15em -10px;
+  width: 2px;
+  background: currentColor;
+  transform-origin: top;
+}
+
+.gateway-trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14 120;
+  mask-image: linear-gradient(90deg, transparent, black 16%, black 84%, transparent);
+}
+.gateway-trace path {
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.desktop-links, .foot nav) a:hover::after {
+    transform: none;
+  }
+  .shot:hover,
+  .shot:focus-visible {
+    border-color: #666;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* All entrances settle once. Never animate body scroll, hide copy or
+     defer a native close while a screen, dialog or tab is changing. */
+  .hero .art {
+    animation: lift-in 520ms var(--settle);
+  }
+  .gateway-trace path {
+    animation: trace-lead 720ms ease-in-out 220ms;
+  }
+  .gateway-trace path:nth-child(2) {
+    animation-delay: 355ms;
+  }
+  .gateway-trace path:last-child {
+    animation-delay: 900ms;
+  }
+  .section-arrival:not(:focus-within) {
+    animation: lift-in 340ms var(--settle);
+  }
+  .desktop-links a::after,
+  .foot nav a::after,
+  .brand img,
+  .version svg,
+  .button svg,
+  .more svg,
+  .inline svg,
+  .repo svg,
+  .foot nav svg,
+  .shot span svg,
+  .search-trigger svg,
+  .search-trigger kbd,
+  .mobile-menu summary svg,
+  #viewer form svg,
+  .pager small {
+    transition: transform var(--move);
+  }
+  .button,
+  [data-copy],
+  .search-trigger,
+  #viewer button,
+  #search button {
+    transition:
+      color 140ms,
+      background-color 140ms,
+      border-color 140ms,
+      transform var(--move);
+  }
+  :is(.button, [data-copy], .search-trigger, #viewer button, #search button):active {
+    transition-duration: 70ms;
+    transform: scale(0.975);
+  }
+  [data-copy="copied"]::before {
+    animation: check-in 200ms var(--settle);
+  }
+  .mobile-menu[open] summary svg {
+    transform: rotate(90deg);
+  }
+  .mobile-menu[open] nav,
+  .doc-nav details[open] > :not(summary),
+  [data-switcher] > [role="tabpanel"]:not([hidden]) {
+    animation: appear 185ms var(--settle);
+  }
+  #viewer[open],
+  #search[open] {
+    animation: focus-in 205ms var(--settle);
+  }
+  #search[open] {
+    transform-origin: top;
+  }
+  #viewer[open]::backdrop,
+  #search[open]::backdrop {
+    animation: appear 150ms linear;
+  }
+  #matches[data-state="loading"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: search-scan 900ms ease-out;
+    opacity: 0;
+  }
+  #matches:is([data-state="empty"], [data-state="error"]),
+  article .lead {
+    animation: appear 160ms ease-out;
+  }
+  article h2:target::before {
+    animation: anchor 250ms var(--settle);
+  }
+  .toc a[aria-current] {
+    animation: appear 160ms ease-out;
+  }
+  /* Native timeline; no extra scroll handler. */
+  @supports (animation-timeline: scroll(root block)) {
+    .docs header::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 1px;
+      background: var(--accent);
+      transform-origin: left;
+      animation: reading linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .brand:hover img,
+  .search-trigger:hover kbd {
+    transform: translateY(-2px);
+  }
+  .button:not(.primary):hover svg,
+  .more a:hover svg,
+  .inline:hover svg,
+  .pager a:last-child:hover small {
+    transform: translateX(3px);
+  }
+  .pager a:first-child:hover small {
+    transform: translateX(-3px);
+  }
+  .primary:hover svg {
+    transform: translateY(2px);
+  }
+  .repo:hover svg,
+  .version:hover svg,
+  .foot nav a:hover svg,
+  #viewer form a:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .shot:hover span svg,
+  .search-trigger:hover svg {
+    transform: scale(1.12);
+  }
+  #viewer button:hover svg {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes trace-lead {
+  from {
+    stroke-dashoffset: 14;
+    opacity: 0;
+  }
+  24%,
+  72% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+@keyframes lift-in {
+  from {
+    translate: 0 8px;
+    opacity: 0.68;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0.55;
+  }
+}
+@keyframes focus-in {
+  from {
+    transform: translateY(4px) scale(0.987);
+    opacity: 0.65;
+  }
+}
+@keyframes search-scan {
+  from {
+    transform: translateX(-60%);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(60%);
+    opacity: 0;
+  }
+}
+@keyframes check-in {
+  from {
+    transform: rotate(30deg) scale(0.6);
+    opacity: 0.3;
+  }
+}
+@keyframes anchor {
+  from {
+    transform: scaleY(0.2);
+  }
+}
+@keyframes reading {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

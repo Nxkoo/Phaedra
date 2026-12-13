@@ -7,8 +7,8 @@ import {
   configViewSchema,
   validatedSchema,
   resultSchema,
-  type Metrics,
-  type Catalog,
+  workspaceSchema,
+  type Workspace,
   type ConfigView,
 } from './api.ts';
 
@@ -26,6 +26,7 @@ export type Run = {
   phase: 'running' | 'success' | 'error';
   duration?: number;
   status?: number;
+  requestId?: string;
   resolvedModel?: string;
   upstreamModel?: string;
   finishReason?: string;
@@ -34,15 +35,35 @@ export type Run = {
   answer?: string;
   error?: string;
 };
-const message = (error: unknown) => (error instanceof Error ? error.message : 'Request failed');
-async function snapshot(session: Session) {
-  const signal = session.controller.signal;
+function message(error: unknown) {
+  if (error instanceof ApiError) return error.message;
+  if (error instanceof TypeError) return 'Gateway unreachable. Check the local process and retry.';
+  if (error instanceof DOMException && error.name === 'TimeoutError')
+    return 'Gateway timed out. Check the local process and retry.';
+  if (error instanceof SyntaxError) return 'Invalid JSON. Check punctuation and quotation marks.';
+  return 'Unexpected response. Check the gateway version and retry.';
+}
+type Snapshot = Pick<Workspace, 'metrics' | 'catalog' | 'config'> & {
+  gateway: Omit<Workspace, 'metrics' | 'catalog' | 'config'> | null;
+  fallback?: 404 | 413;
+};
+async function snapshot(session: Session): Promise<Snapshot> {
+  const signal = AbortSignal.any([session.controller.signal, AbortSignal.timeout(10000)]);
+  let fallback: 404 | 413;
+  try {
+    const { data } = await api(session.key, '/gateway/workspace', workspaceSchema, undefined, signal);
+    const { metrics, catalog, config, ...gateway } = data;
+    return { metrics, catalog, config, gateway };
+  } catch (error) {
+    if (!(error instanceof ApiError) || (error.status !== 404 && error.status !== 413)) throw error;
+    fallback = error.status;
+  }
   const [metrics, catalog, config] = await Promise.all([
     api(session.key, '/gateway/metrics', metricsSchema, undefined, signal),
     api(session.key, '/gateway/catalog', catalogSchema, undefined, signal),
     api(session.key, '/gateway/config', configViewSchema, undefined, signal),
   ]);
-  return { metrics: metrics.data, catalog: catalog.data, config: config.data };
+  return { metrics: metrics.data, catalog: catalog.data, config: config.data, gateway: null, fallback };
 }
 export function useConsole() {
   const session = useRef<Session | null>(null);
@@ -55,9 +76,9 @@ export function useConsole() {
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState('');
   const [updated, setUpdated] = useState<number | null>(null);
-  const [metrics, setMetrics] = useState<Metrics | null>(null);
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [config, setConfig] = useState<ConfigView | null>(null);
+  const [data, setSnapshot] = useState<Snapshot | null>(null);
+  const { metrics = null, catalog = null, config = null, gateway = null, fallback } = data ?? {};
+  const [following, setFollowing] = useState(false);
   const [draft, setDraft] = useState('');
   const [validated, setValidated] = useState<ConfigView | null>(null);
   const [validation, setValidation] = useState('Not validated.');
@@ -83,9 +104,8 @@ export function useConsole() {
     setRefreshing(false);
     setNotice('');
     setUpdated(null);
-    setMetrics(null);
-    setCatalog(null);
-    setConfig(null);
+    setSnapshot(null);
+    setFollowing(false);
     setDraft('');
     setValidated(null);
     setValidation('Not validated.');
@@ -102,9 +122,14 @@ export function useConsole() {
     setKey('');
   }
   function apply(data: Awaited<ReturnType<typeof snapshot>>) {
-    setMetrics(data.metrics);
-    setCatalog(data.catalog);
-    setConfig(data.config);
+    setSnapshot(data);
+    if (config && JSON.stringify(data.config) !== JSON.stringify(config)) {
+      setConsent(false);
+      setValidated(null);
+      draftVersion.current++;
+      setValidating(false);
+      setValidation('Server changed. Review this draft before validating again.');
+    }
     setUpdated(Date.now());
     setNotice('');
   }
@@ -150,6 +175,25 @@ export function useConsole() {
       if (session.current === current && version === refreshId.current) setRefreshing(false);
     }
   }
+  // Poll only after a deliberate opt-in. Mounting a page never calls inference.
+  const refreshRef = useRef(refresh);
+  useEffect(() => {
+    refreshRef.current = refresh;
+  });
+  useEffect(() => {
+    if (!following || refreshing || !config) return;
+    const check = () => {
+      if (!document.hidden && navigator.onLine) void refreshRef.current();
+    };
+    const timer = setInterval(check, 5000);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('online', check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('online', check);
+    };
+  }, [following, refreshing, config]);
   function editDraft(value: string) {
     draftVersion.current++;
     setDraft(value);
@@ -181,7 +225,12 @@ export function useConsole() {
       setValidated(response.data.config);
       setValidation('Valid · ' + response.data.models.length + ' model IDs');
     } catch (error) {
-      if (session.current === current && draftVersion.current === version) setValidation(message(error));
+      if (session.current === current && draftVersion.current === version) {
+        if (error instanceof ApiError && error.status === 401) {
+          disconnect();
+          setNotice('Session expired. Reconnect.');
+        } else setValidation(message(error));
+      }
     } finally {
       if (session.current === current && draftVersion.current === version) setValidating(false);
     }
@@ -242,7 +291,8 @@ export function useConsole() {
         phase: 'success',
         duration: Math.round(performance.now() - start),
         status: response.status,
-        resolvedModel: response.headers.get('x-gateway-model') ?? model,
+        requestId: response.headers.get('x-request-id') ?? undefined,
+        resolvedModel: response.headers.get('x-gateway-model') ?? undefined,
         compatibility: response.headers.get('x-gateway-compatibility') ?? 'native',
         usage: response.data.usage,
         upstreamModel: response.data.model,
@@ -251,11 +301,17 @@ export function useConsole() {
       });
     } catch (error) {
       if (session.current !== current) return;
+      if (error instanceof ApiError && error.status === 401) {
+        disconnect();
+        setNotice('Session expired. Reconnect.');
+        return;
+      }
       finish({
         ...pending,
         phase: 'error',
         duration: Math.round(performance.now() - start),
         status: error instanceof ApiError ? error.status : undefined,
+        requestId: error instanceof ApiError ? error.requestId : undefined,
         error: message(error),
       });
     } finally {
@@ -274,6 +330,10 @@ export function useConsole() {
     notice,
     updated,
     metrics,
+    gateway,
+    fallback,
+    following,
+    setFollowing,
     catalog,
     config,
     connected: config !== null,

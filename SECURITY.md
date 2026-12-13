@@ -18,6 +18,8 @@ The gateway uses bounded requests, response limits, queue admission, deadlines, 
 
 Do not expose the gateway through a public reverse proxy, port forwarding, or shared credentials. No external security audit has been performed.
 
+The optional Traffic workspace is separate from both the SQLite usage ledger and browser-only Request Lab history. `captureRequestMetadata` defaults to off. When enabled, the gateway exposes at most 100 recent authenticated inference metadata records through an authenticated, uncached snapshot. It does not store request bodies, response bodies, secrets, IP addresses, or caller-supplied IDs.
+
 ## Reporting a vulnerability
 
 Report security-sensitive findings privately to [Nxkoo](https://github.com/Nxkoo). Do not include real tokens, account credentials, or private prompts in public reports.

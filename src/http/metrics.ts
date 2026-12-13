@@ -8,6 +8,7 @@ const API_ROUTES = new Set([
   '/v1/models',
   '/v1/chat/completions',
   '/v1/messages',
+  '/gateway/workspace',
   '/gateway/config',
   '/gateway/config/validate',
   '/gateway/catalog',
@@ -26,7 +27,11 @@ export function routeLabel(path: string) {
 
 /** Routes whose traffic is logged at debug rather than info (static pages and probes). */
 export const quietRoute = (route: string) =>
-  route === 'console' || route === 'docs' || route === '/health' || route === '/metrics';
+  route === 'console' ||
+  route === 'docs' ||
+  route === '/health' ||
+  route === '/metrics' ||
+  route === '/gateway/workspace';
 
 const BUCKETS = [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60];
 

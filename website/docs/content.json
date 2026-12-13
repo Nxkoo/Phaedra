@@ -1,0 +1,1041 @@
+{
+  "pages": [
+    {
+      "section": "Start here",
+      "slug": "getting-started",
+      "title": "Getting started",
+      "summary": "Install Phaedra, connect a model and open the console on your own computer.",
+      "blocks": [
+        {
+          "type": "h2",
+          "id": "prerequisites",
+          "text": "Before you start"
+        },
+        {
+          "type": "p",
+          "text": "Phaedra routes requests to a model you already have access to. For a local setup, start a model server such as LM Studio, load a model and copy its exact API identifier. You can also use an authorized cloud account."
+        },
+        {
+          "type": "note",
+          "title": "Where it runs",
+          "text": "This website only serves documentation. Your gateway and console run on `127.0.0.1`. Never enter a gateway token or provider key on this site."
+        },
+        {
+          "type": "h2",
+          "id": "download",
+          "text": "Get the portable build"
+        },
+        {
+          "type": "p",
+          "text": "Open the [v0.1.0-rc.1 release](https://github.com/Nxkoo/Phaedra/releases/tag/v0.1.0-rc.1) and download your platform’s archive and `SHA256SUMS.txt`. These early-access builds are unsigned. Compare the entire SHA-256 value with the matching filename before unpacking. If it differs, stop. No Bun installation is required."
+        },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "title": "Windows x64 · PowerShell",
+          "text": "Get-FileHash .\\phaedra-v0.1.0-rc.1-win32-x64.tar.gz -Algorithm SHA256"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "macOS · Apple silicon",
+          "text": "shasum -a 256 phaedra-v0.1.0-rc.1-darwin-arm64.tar.gz"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Linux x64",
+          "text": "sha256sum phaedra-v0.1.0-rc.1-linux-x64.tar.gz"
+        },
+        {
+          "type": "h2",
+          "id": "install",
+          "text": "Extract and configure"
+        },
+        {
+          "type": "p",
+          "text": "Use a private, writable folder. Keep the extracted files together so the executable can find the console and its local state. Run the block for your platform."
+        },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "title": "Windows x64",
+          "text": "tar -xzf .\\phaedra-v0.1.0-rc.1-win32-x64.tar.gz\ncd .\\phaedra-v0.1.0-rc.1-win32-x64\n.\\phaedra.exe init"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "macOS · Apple silicon",
+          "text": "tar -xzf phaedra-v0.1.0-rc.1-darwin-arm64.tar.gz\ncd phaedra-v0.1.0-rc.1-darwin-arm64\n./phaedra init"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Linux x64",
+          "text": "tar -xzf phaedra-v0.1.0-rc.1-linux-x64.tar.gz\ncd phaedra-v0.1.0-rc.1-linux-x64\n./phaedra init"
+        },
+        {
+          "type": "p",
+          "text": "Choose the [provider](/docs/providers/), paste its exact model ID and confirm the server’s base URL. When prompted for a credential variable, enter its name, not its value. If the provider needs a key, set that variable in the gateway’s environment before starting it."
+        },
+        {
+          "type": "p",
+          "text": "Confirm whether inference happens on this machine. Answer yes to zero cost only if you have verified it. A local endpoint can still relay requests to a paid service."
+        },
+        {
+          "type": "h2",
+          "id": "start",
+          "text": "Start the gateway"
+        },
+        {
+          "type": "p",
+          "text": "Leave this command running. It prints the addresses for the dashboard, API and interactive reference. Starting Phaedra does not send an inference request."
+        },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "title": "Windows",
+          "text": ".\\phaedra.exe up"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "macOS and Linux",
+          "text": "./phaedra up"
+        },
+        {
+          "type": "h2",
+          "id": "console",
+          "text": "Open the local console"
+        },
+        {
+          "type": "p",
+          "text": "In a second terminal, enter the same extracted folder. Open `http://127.0.0.1:8787/` in your browser, or use the Dashboard address printed at startup. Get the local token below and paste it into the console on your own machine."
+        },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "title": "Windows · copy to clipboard",
+          "text": ".\\phaedra.exe token | Set-Clipboard"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "macOS and Linux · display privately",
+          "text": "./phaedra token"
+        },
+        {
+          "type": "p",
+          "text": "Connect and open Models. You should see your provider ID followed by a slash and the upstream model ID. To verify that the provider can generate a reply, [make your first request](/docs/first-request/). Press `Ctrl+C` in the first terminal to stop."
+        },
+        {
+          "type": "h2",
+          "id": "source",
+          "text": "Prefer to build from source?"
+        },
+        {
+          "type": "p",
+          "text": "Use Git and [Bun](https://bun.com/docs/installation) 1.4.5 or later. The commands below pin the release. Omit `--branch v0.1.0-rc.1` to follow the development branch instead. Source changes can precede the published binaries."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "From source",
+          "text": "git clone --branch v0.1.0-rc.1 https://github.com/Nxkoo/Phaedra.git\ncd Phaedra\nbun run setup\nbun run up"
+        },
+        {
+          "type": "p",
+          "text": "Setup installs locked dependencies, builds the console and prompts for a provider. In another terminal in the checkout, run `bun run --silent token`. For the full command list, see the [CLI reference](/docs/cli/)."
+        }
+      ]
+    },
+    {
+      "section": "Start here",
+      "slug": "first-request",
+      "title": "First request",
+      "summary": "List the models your gateway exposes, try a local prompt and check which model answered.",
+      "blocks": [
+        {
+          "type": "h2",
+          "id": "choose",
+          "text": "Choose a model"
+        },
+        {
+          "type": "p",
+          "text": "With [Phaedra running](/docs/getting-started/#start), open Models in the local console. Copy the full ID, including the provider prefix. A model named `example` on `lmstudio` becomes `lmstudio/example`. The gateway’s list comes from configuration, so a listed model can still be offline."
+        },
+        {
+          "type": "p",
+          "text": "For a local test, choose `phaedra/local` if it appears. This route needs a free candidate classified as local. If it is missing, use your exact local model ID instead. A direct cloud model can send data off your machine and incur charges even with cloud fallback disabled."
+        },
+        {
+          "type": "h2",
+          "id": "playground",
+          "text": "Try the Playground"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Open `http://127.0.0.1:8787/` and connect with the gateway token.",
+            "In Models, select the model and choose Try in playground.",
+            "Enter `Reply with OK.` and review the model, output budget and destination before sending.",
+            "Inspect the status, latency and resolved model. A successful reply checks the provider path, not just gateway health."
+          ]
+        },
+        {
+          "type": "h2",
+          "id": "powershell",
+          "text": "Call from PowerShell"
+        },
+        {
+          "type": "p",
+          "text": "Run in the extracted directory in a second terminal. The first block lists models without generating a reply. Keep the same shell open for the request."
+        },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "title": "Windows · list model IDs",
+          "text": "$base = 'http://127.0.0.1:8787/v1'\n$token = (.\\phaedra.exe token)\n$headers = @{ Authorization = \"Bearer $token\" }\n(Invoke-RestMethod \"$base/models\" -Headers $headers).data.id"
+        },
+        {
+          "type": "code",
+          "lang": "powershell",
+          "title": "Windows · send one local request",
+          "text": "$body = @{\n  model = 'phaedra/local'\n  messages = @(@{ role = 'user'; content = 'Reply with OK.' })\n  max_tokens = 128\n} | ConvertTo-Json -Depth 5\n\n$answer = Invoke-RestMethod \"$base/chat/completions\" -Method Post `\n  -Headers $headers -ContentType 'application/json' -Body $body\n$answer.choices[0].message.content"
+        },
+        {
+          "type": "h2",
+          "id": "curl",
+          "text": "Call with curl"
+        },
+        {
+          "type": "p",
+          "text": "Run both commands in the same shell. With a source checkout, replace `./phaedra token` with `bun run --silent token`."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "macOS and Linux · list model IDs",
+          "text": "base='http://127.0.0.1:8787/v1'\ntoken=\"$(./phaedra token)\"\ncurl -sS \"$base/models\" -H \"Authorization: Bearer $token\""
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "macOS and Linux · show headers and reply",
+          "text": "curl -sS -i \"$base/chat/completions\" \\\n  -H \"Authorization: Bearer $token\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"model\": \"phaedra/local\",\n    \"messages\": [{\"role\":\"user\",\"content\":\"Reply with OK.\"}],\n    \"max_tokens\": 128\n  }'"
+        },
+        {
+          "type": "h2",
+          "id": "result",
+          "text": "Read the result"
+        },
+        {
+          "type": "p",
+          "text": "Read `choices[0].message.content` for text. In the response headers, `x-gateway-model` identifies the selected provider and model. Save `x-request-id` to correlate a problem with local logs."
+        },
+        {
+          "type": "p",
+          "text": "Got a status code or an empty reply? See [troubleshooting](/docs/troubleshooting/). Ready to connect an app? See [API examples](/docs/api/)."
+        }
+      ]
+    },
+    {
+      "section": "Gateway",
+      "slug": "providers",
+      "title": "Providers",
+      "summary": "Point Phaedra at an existing server or an authorized provider account. A preset fills in an address; you still choose the model.",
+      "blocks": [
+        {
+          "type": "h2",
+          "id": "local",
+          "text": "Local model servers"
+        },
+        {
+          "type": "p",
+          "text": "Start the server first and copy its API model ID. Use the base URL, including any API version segment, without appending `/chat/completions`. Phaedra adds the operation path."
+        },
+        {
+          "type": "list",
+          "items": [
+            "`lmstudio` · `http://127.0.0.1:1234/v1`",
+            "`ollama` · `http://127.0.0.1:11434/v1`",
+            "`llamacpp` · `http://127.0.0.1:8080/v1`",
+            "`magnitude` · `http://127.0.0.1:10100/inference/v1`"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For example, to check an unauthenticated local LM Studio model list before setup, run the command below. Use the value of `data[].id`, not a display name or local filename."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Check the upstream catalog",
+          "text": "curl -sS http://127.0.0.1:1234/v1/models"
+        },
+        {
+          "type": "h2",
+          "id": "cloud",
+          "text": "Cloud providers and relays"
+        },
+        {
+          "type": "p",
+          "text": "Use only an account and model you are authorized to access. Supply the key through the named environment variable in the process that starts Phaedra. Never paste the value into a URL or `gateway.json`."
+        },
+        {
+          "type": "list",
+          "items": [
+            "`openrouter` · `https://openrouter.ai/api/v1` · `OPENROUTER_API_KEY`",
+            "`gemini` · `https://generativelanguage.googleapis.com/v1beta/openai` · `GEMINI_API_KEY`",
+            "`player2` · `http://127.0.0.1:4315/v1` · `PLAYER2_API_KEY`",
+            "`opencode` · `http://127.0.0.1:4096` · `OPENCODE_PASSWORD` for the [experimental local adapter](/docs/opencode/)."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Remote endpoints require HTTPS. Set `authorized` to `true` only after confirming access. Classify cloud relays as `localInference: false` even on loopback. This keeps them out of the local-only route."
+        },
+        {
+          "type": "note",
+          "title": "A cloud model without fallback",
+          "text": "Leave `allowCloudFallback` off and target the concrete ID when you want cloud access only by explicit selection. For example, `openrouter/vendor/model` sends the upstream ID `vendor/model` to the provider named `openrouter`."
+        },
+        {
+          "type": "h2",
+          "id": "custom",
+          "text": "Add a compatible endpoint"
+        },
+        {
+          "type": "p",
+          "text": "Select `custom` during setup for another OpenAI-compatible Chat Completions service. Use a base URL without embedded credentials, query parameters or fragments. There is no separate native Anthropic upstream preset."
+        },
+        {
+          "type": "p",
+          "text": "To add a second provider without replacing the first, stop Phaedra and add an entry to the `providers` array. The following commands print presets and an example entry without changing your files. For these and later CLI examples, use `./phaedra` on macOS or Linux, `.\\phaedra.exe` on Windows, or `bun run cli` from source."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect a draft",
+          "text": "./phaedra presets\n./phaedra preset lmstudio your-model-id"
+        },
+        {
+          "type": "p",
+          "text": "Generated entries use `free: false`. Edit the model allowlist and verify cost, credentials and capabilities for your service. Then [validate the file](/docs/configuration/#apply)."
+        },
+        {
+          "type": "h2",
+          "id": "doctor",
+          "text": "Check the connection"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Test provider discovery",
+          "text": "./phaedra doctor --json"
+        },
+        {
+          "type": "p",
+          "text": "Doctor compares your configuration with supported upstream model lists. It makes network requests but sends no prompts. OpenCode and Player2 use manual discovery. For them, a healthy check does not prove that the model exists. Confirm with a [small request](/docs/first-request/)."
+        }
+      ]
+    },
+    {
+      "section": "Gateway",
+      "slug": "routing",
+      "title": "Model routing",
+      "summary": "Use a concrete ID to select one model or give clients a stable name that can resolve to several eligible models.",
+      "blocks": [
+        {
+          "type": "h2",
+          "id": "direct",
+          "text": "Direct IDs and aliases"
+        },
+        {
+          "type": "p",
+          "text": "`lmstudio/example` targets one configured upstream model. `phaedra/local` is a virtual route: Phaedra looks for a candidate that meets your request. `GET /v1/models` lists configured IDs and aliases that have candidates. `GET /gateway/catalog` shows the candidates behind each alias."
+        },
+        {
+          "type": "h2",
+          "id": "built-in",
+          "text": "Built-in routes"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`phaedra/local` selects free models classified as local, even when cloud fallback is enabled.",
+            "`phaedra/free` and `phaedra/balanced` use eligible free models in configuration order.",
+            "`phaedra/fast` tries lower `latencyRank` values first.",
+            "`phaedra/smart` tries higher `qualityRank` values first.",
+            "`phaedra/structured` requires an explicit `jsonSchema: true` capability."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Ranks come from your configuration, not a benchmark. Unranked providers come after ranked ones. By default the free pool only includes local inference. With `allowCloudFallback: true`, it can include authorized free cloud providers, including first in the order."
+        },
+        {
+          "type": "note",
+          "title": "Keep private requests local",
+          "text": "Use `phaedra/local` and verify the classification of every endpoint. A loopback relay can forward data to the cloud. Phaedra relies on your declarations for locality and price. Virtual routes exclude entries marked as paid."
+        },
+        {
+          "type": "h2",
+          "id": "custom",
+          "text": "Build an ordered route"
+        },
+        {
+          "type": "p",
+          "text": "This example tries one local model before another. Replace both example IDs with real upstream IDs. The example assumes you have confirmed that both servers run locally at zero cost."
+        },
+        {
+          "type": "code",
+          "lang": "json",
+          "title": "Example gateway.json",
+          "text": "{\n  \"providers\": [\n    {\n      \"id\": \"lmstudio\",\n      \"type\": \"openai\",\n      \"baseUrl\": \"http://127.0.0.1:1234/v1\",\n      \"models\": [\n        \"model-a\"\n      ],\n      \"localInference\": true,\n      \"free\": true\n    },\n    {\n      \"id\": \"ollama\",\n      \"type\": \"openai\",\n      \"baseUrl\": \"http://127.0.0.1:11434/v1\",\n      \"models\": [\n        \"model-b\"\n      ],\n      \"localInference\": true,\n      \"free\": true\n    }\n  ],\n  \"routes\": {\n    \"phaedra/editor\": [\n      \"lmstudio/model-a\",\n      \"ollama/model-b\"\n    ]\n  }\n}"
+        },
+        {
+          "type": "p",
+          "text": "After [validation and restart](/docs/configuration/#apply), set your client model to `phaedra/editor`. Each route must list distinct, configured IDs. Use lowercase letters, digits, hyphens or underscores after `phaedra/`. The names `phaedra/free` and `phaedra/local` are protected."
+        },
+        {
+          "type": "h2",
+          "id": "selection",
+          "text": "How a request finds a model"
+        },
+        {
+          "type": "p",
+          "text": "Phaedra filters candidates against the requested features, including tools, image input, streaming and declared output limits. Set known unsupported capabilities to `false`. An omitted flag is not a guarantee that the upstream model supports that feature."
+        },
+        {
+          "type": "p",
+          "text": "A missing credential, exhausted local budget or cooldown can skip a provider. A free provider returning HTTP 429 or a server error can lead to another candidate within the attempt and time limits. A provider rejecting access with 401 or 403 stops that request."
+        },
+        {
+          "type": "p",
+          "text": "Once streaming has begun, an interruption can leave partial output. Phaedra does not splice a second model into the stream. Use the [API response headers](/docs/api/#headers) to identify the model that served the request."
+        }
+      ]
+    },
+    {
+      "section": "Gateway",
+      "slug": "configuration",
+      "title": "Configuration",
+      "summary": "Set provider policy, concurrency, deadlines and usage limits in a local JSON file.",
+      "blocks": [
+        {
+          "type": "h2",
+          "id": "location",
+          "text": "Find the active file"
+        },
+        {
+          "type": "p",
+          "text": "Phaedra reads `gateway.json` from the working directory unless you set `PHAEDRA_CONFIG` or pass `--config`. The command-line option takes precedence. Run related commands from the same directory and use the same path overrides."
+        },
+        {
+          "type": "h2",
+          "id": "example",
+          "text": "Start with one provider"
+        },
+        {
+          "type": "p",
+          "text": "This complete example uses a local server and sets explicit limits. Replace `your-model-id` and verify the base URL. Here `free: false` keeps the model out of virtual routes until you confirm its cost. The concrete ID still works."
+        },
+        {
+          "type": "code",
+          "lang": "json",
+          "title": "gateway.json",
+          "text": "{\n  \"port\": 8787,\n  \"maxConcurrent\": 1,\n  \"maxQueue\": 12,\n  \"queueTimeoutMs\": 10000,\n  \"timeoutMs\": 60000,\n  \"totalTimeoutMs\": 65000,\n  \"maxAttempts\": 3,\n  \"allowCloudFallback\": false,\n  \"providers\": [\n    {\n      \"id\": \"lmstudio\",\n      \"type\": \"openai\",\n      \"baseUrl\": \"http://127.0.0.1:1234/v1\",\n      \"models\": [\n        \"your-model-id\"\n      ],\n      \"localInference\": true,\n      \"free\": false,\n      \"minuteLimit\": 10,\n      \"dailyLimit\": 300\n    }\n  ]\n}"
+        },
+        {
+          "type": "p",
+          "text": "For a second model, add its exact ID to `models`. Models on one provider entry share its limits and capabilities. Give each provider a unique ID other than `phaedra`. Compare with the [release example](https://github.com/Nxkoo/Phaedra/blob/v0.1.0-rc.1/gateway.example.json)."
+        },
+        {
+          "type": "h2",
+          "id": "limits",
+          "text": "Choose limits that match your machine"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`maxConcurrent` bounds active calls, including open streams. `maxQueue` bounds waiting calls. Set it to `0` to reject new work when all slots are busy.",
+            "`queueTimeoutMs` limits the wait for a slot. `timeoutMs` limits each upstream attempt. `totalTimeoutMs` covers the queue and attempts together.",
+            "`maxAttempts` caps upstream attempts for one request. `minuteLimit` and `dailyLimit` count attempts per provider, using fixed clock minutes and UTC days.",
+            "`allowCloudFallback` controls access to cloud candidates in virtual routes. It does not block explicit cloud IDs."
+          ]
+        },
+        {
+          "type": "note",
+          "title": "Setup values differ from missing fields",
+          "text": "A new setup writes one active slot, a 60-second attempt limit and a 65-second total limit. When you omit those fields, the runtime uses two slots, 40 seconds per attempt and a total equal to the attempt limit. Both paths use a queue of 12, a 10-second queue wait and up to three attempts unless overridden."
+        },
+        {
+          "type": "h2",
+          "id": "capabilities",
+          "text": "Declare what a model can do"
+        },
+        {
+          "type": "p",
+          "text": "The optional provider `capabilities` object accepts `streaming`, `tools`, `multimodal`, `jsonObject`, `jsonSchema` and `maxOutputTokens`. Declare support only after verifying the provider. Routing ranks and capabilities apply across the entry’s model list."
+        },
+        {
+          "type": "h2",
+          "id": "apply",
+          "text": "Validate and apply changes"
+        },
+        {
+          "type": "p",
+          "text": "Save a candidate as `draft.json` alongside your current configuration. Run the first command before replacing anything. The dashboard also validates drafts without changing the running gateway."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Validate without starting",
+          "text": "./phaedra config validate draft.json"
+        },
+        {
+          "type": "p",
+          "text": "If the draft is valid, stop the gateway, back up the current configuration privately and put the new file at the active path. Start again from that directory and check Models."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Start after saving",
+          "text": "./phaedra up"
+        },
+        {
+          "type": "p",
+          "text": "To replace the provider list through the wizard instead, stop the gateway and run `./phaedra init --reconfigure` or `bun run reconfigure` from source. This removes custom routes and disables cloud fallback. It keeps credentials, the ledger and limits for the same provider ID. The old file goes to `state/config-backups/`. See [backup and restore](/docs/security/#backup)."
+        }
+      ]
+    },
+    {
+      "section": "Gateway",
+      "slug": "opencode",
+      "title": "OpenCode V2",
+      "summary": "Use the experimental text adapter with an authorized OpenCode installation on the same computer.",
+      "blocks": [
+        {
+          "type": "h2",
+          "id": "setup",
+          "text": "Use managed startup"
+        },
+        {
+          "type": "p",
+          "text": "Install OpenCode V2 and configure your account separately. Confirm that the provider allows this integration. Phaedra can start the local server, but it cannot sign you in or extend your quota."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "New installation",
+          "text": "./phaedra init\n./phaedra up"
+        },
+        {
+          "type": "p",
+          "text": "Choose `opencode` and copy the exact `providerID/modelID` from the catalog. Setup checks the installed tool and lists models. It does not request a completion. For an existing setup, review [reconfiguration](/docs/configuration/#apply) first."
+        },
+        {
+          "type": "p",
+          "text": "Managed startup checks the ports, starts the OpenCode server on loopback, verifies readiness and then starts Phaedra. Keep the server password separate from the gateway token. Press `Ctrl+C` in this terminal to stop both."
+        },
+        {
+          "type": "h2",
+          "id": "id",
+          "text": "Keep both prefixes"
+        },
+        {
+          "type": "p",
+          "text": "If your upstream ID is `vendor/example` and the configured provider is `opencode`, select `opencode/vendor/example` in your client. For an upstream named `opencode/example`, the visible ID is `opencode/opencode/example`. Confirm the full ID in `GET /v1/models`."
+        },
+        {
+          "type": "note",
+          "title": "Local server, possible cloud inference",
+          "text": "The adapter requires a loopback V2 server root, explicit authorization, a password variable and `localInference: false`. A direct hosted OpenCode URL is not supported."
+        },
+        {
+          "type": "h2",
+          "id": "limits",
+          "text": "Know the adapter limits"
+        },
+        {
+          "type": "p",
+          "text": "OpenCode receives a stateless text request with the conversation serialized as text. Start with a plain message and `stream: false`. A successful response can carry `x-gateway-compatibility: text-approximate`."
+        },
+        {
+          "type": "list",
+          "items": [
+            "No native streaming, tool calls, images, strict JSON Schema or explicit reasoning effort.",
+            "Approximate mode permits JSON object syntax checks. Temperature and token limits are advisory in that mode.",
+            "Missing native token usage means unknown, not a measured zero."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "If another process manages OpenCode, use `serve` instead of `up`. See the [manual setup guide](https://github.com/Nxkoo/Phaedra/blob/v0.1.0-rc.1/docs/OPENCODE.md) and [example file](https://github.com/Nxkoo/Phaedra/blob/v0.1.0-rc.1/gateway.opencode.example.json) before configuring the server and password."
+        }
+      ]
+    },
+    {
+      "section": "Reference",
+      "slug": "api",
+      "title": "HTTP API",
+      "summary": "Send OpenAI-compatible Chat Completions or Anthropic-compatible Messages to the same local gateway.",
+      "blocks": [
+        {
+          "type": "h2",
+          "id": "authentication",
+          "text": "Base URLs and authentication"
+        },
+        {
+          "type": "p",
+          "text": "The default HTTP origin is `http://127.0.0.1:8787`. For OpenAI clients, set the base URL to `http://127.0.0.1:8787/v1`. For Anthropic clients, use the origin without `/v1`. Send your gateway token in `Authorization: Bearer <token>` or `x-api-key: <token>`. Do not use your upstream key here."
+        },
+        {
+          "type": "p",
+          "text": "Use `Content-Type: application/json` for POST bodies. The limit on incoming JSON is 1 MiB. Open `http://127.0.0.1:8787/docs` for your installed build’s interactive reference, or read `GET /openapi.json` for its OpenAPI 3.1 description."
+        },
+        {
+          "type": "h2",
+          "id": "models",
+          "text": "Select the target"
+        },
+        {
+          "type": "p",
+          "text": "`GET /v1/models` returns `data[].id`. Copy a full ID. The examples assume `phaedra/local` appears in this list. If it does not, [choose a different target](/docs/routing/)."
+        },
+        {
+          "type": "h2",
+          "id": "chat",
+          "text": "Chat Completions"
+        },
+        {
+          "type": "code",
+          "lang": "json",
+          "title": "POST /v1/chat/completions",
+          "text": "{\n  \"model\": \"phaedra/local\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Reply with OK.\"\n    }\n  ],\n  \"max_tokens\": 128,\n  \"stream\": false\n}"
+        },
+        {
+          "type": "p",
+          "text": "For text, read `choices[0].message.content`. Check `finish_reason` and `tool_calls` before treating an empty message as an error. A provider may finish with a tool request, hit an output limit or filter content."
+        },
+        {
+          "type": "p",
+          "text": "For this Python example, install the OpenAI SDK in your client project and supply the local gateway token as `PHAEDRA_TOKEN` to that client process. Phaedra does not install application SDKs."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Python · OpenAI client",
+          "text": "import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url=\"http://127.0.0.1:8787/v1\",\n    api_key=os.environ[\"PHAEDRA_TOKEN\"],\n)\nresult = client.chat.completions.create(\n    model=\"phaedra/local\",\n    messages=[{\"role\": \"user\", \"content\": \"Reply with OK.\"}],\n    max_tokens=128,\n)\nprint(result.choices[0].message.content)"
+        },
+        {
+          "type": "h2",
+          "id": "messages",
+          "text": "Messages"
+        },
+        {
+          "type": "code",
+          "lang": "json",
+          "title": "POST /v1/messages",
+          "text": "{\n  \"model\": \"phaedra/local\",\n  \"max_tokens\": 128,\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Reply with OK.\"\n    }\n  ]\n}"
+        },
+        {
+          "type": "p",
+          "text": "Messages requires `max_tokens`. Read the returned `content` blocks. Phaedra translates supported text, image and client-side tool blocks into the upstream protocol. It does not implement native thinking blocks or server-side tools."
+        },
+        {
+          "type": "code",
+          "lang": "typescript",
+          "title": "TypeScript · Anthropic client",
+          "text": "import Anthropic from '@anthropic-ai/sdk';\n\nconst client = new Anthropic({\n  baseURL: 'http://127.0.0.1:8787',\n  apiKey: process.env.PHAEDRA_TOKEN,\n});\n\nconst result = await client.messages.create({\n  model: 'phaedra/local',\n  max_tokens: 128,\n  messages: [{ role: 'user', content: 'Reply with OK.' }],\n});\nconsole.log(result.content);"
+        },
+        {
+          "type": "h2",
+          "id": "streaming",
+          "text": "Streaming, tools and JSON"
+        },
+        {
+          "type": "p",
+          "text": "With `stream: true`, a supporting model returns server-sent events in the requested dialect. Keep reading until the terminal event. Closing the stream cancels the request; an upstream attempt can still count against a limit."
+        },
+        {
+          "type": "p",
+          "text": "Your application validates and executes any authorized function calls, then returns the results. Phaedra does not run functions for you. For Chat Completions, `response_format` can request `json_object` or `json_schema` when supported. Check the result against your own schema before using it."
+        },
+        {
+          "type": "h2",
+          "id": "headers",
+          "text": "Response headers"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`x-request-id` correlates the request with gateway logs.",
+            "`x-gateway-model` identifies the concrete model on a successful inference response.",
+            "`x-gateway-usage: unknown` can accompany a non-streaming Messages response when upstream usage is missing. Treat zero in that case as unknown.",
+            "`x-gateway-compatibility: text-approximate` identifies the OpenCode text adapter."
+          ]
+        },
+        {
+          "type": "h2",
+          "id": "management",
+          "text": "Management endpoints"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`GET /health` returns gateway liveness without checking model availability.",
+            "`GET /gateway/catalog` lists concrete models, declared capabilities and route candidates.",
+            "`GET /gateway/metrics`, `GET /gateway/usage` and `GET /gateway/providers` return the scheduler and provider usage snapshot. `GET /metrics` returns Prometheus text.",
+            "`GET /gateway/config` returns a filtered view. `POST /gateway/config/validate` checks a public draft without applying it.",
+            "`POST /gateway/shutdown` requests a graceful stop on a CLI-managed gateway. Prefer the `stop` command."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Health, the console shell, static assets, the interactive reference and the OpenAPI document are readable locally without a token. Inference, model lists, metrics and administration require it. For error responses, see [status codes](/docs/troubleshooting/#errors)."
+        }
+      ]
+    },
+    {
+      "section": "Reference",
+      "slug": "cli",
+      "title": "Command line",
+      "summary": "Run the gateway, inspect providers and validate files from the same working directory.",
+      "blocks": [
+        {
+          "type": "h2",
+          "id": "invocation",
+          "text": "Choose your launcher"
+        },
+        {
+          "type": "p",
+          "text": "Examples below assume the portable executable. On Windows replace `./phaedra` with `.\\phaedra.exe`. From a source checkout after setup, replace it with `bun run cli`. For detailed help, add `--help` after any command."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect available commands",
+          "text": "./phaedra --help\n./phaedra serve --help"
+        },
+        {
+          "type": "h2",
+          "id": "lifecycle",
+          "text": "Configure and run"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`init` creates the configuration and local credentials. It preserves a valid existing configuration. `init --reconfigure` replaces providers and custom routes after confirmation.",
+            "`up` uses saved local credentials and manages a local OpenCode process when configured. Start other model servers yourself.",
+            "`serve` is the default command. It starts Phaedra only. `serve --port 9000` overrides the configured port for that run.",
+            "`status` probes the running process. `stop` requests a graceful shutdown. Use `stop --timeout 30` to allow up to 30 seconds to drain."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In another terminal with the same working directory, run:"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Check the gateway and providers",
+          "text": "./phaedra status --json\n./phaedra doctor --json"
+        },
+        {
+          "type": "note",
+          "title": "Release versus source",
+          "text": "The [RC.1 archive](https://github.com/Nxkoo/Phaedra/releases/tag/v0.1.0-rc.1) prints one URL in human-readable status. [Source at 99f2920](https://github.com/Nxkoo/Phaedra/tree/99f292026054f860f337469ea2ff47dfeca4bc8b) adds separate Dashboard, API and Docs addresses and recovery of confirmed stale locks during `up`. The release archive does not include these changes."
+        },
+        {
+          "type": "h2",
+          "id": "inspect",
+          "text": "Inspect without generating text"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`presets` lists built-in provider addresses. `preset <provider> <model-id>` prints a JSON draft, not a live configuration change.",
+            "`config validate [file]` checks syntax, policy, limits and model routes offline.",
+            "`doctor` contacts supported provider catalogs and checks configured credentials and model IDs. It does not send inference.",
+            "`openapi --out openapi.json` writes the machine-readable HTTP contract without starting a server.",
+            "`token` or `token show` prints the gateway token. `token generate` prints a new random value but does not save or activate it."
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Validate a specific file",
+          "text": "./phaedra config validate draft.json --json"
+        },
+        {
+          "type": "h2",
+          "id": "options",
+          "text": "Options and logging"
+        },
+        {
+          "type": "p",
+          "text": "Use `--config <path>` to select the active file and `--no-color` for plain output. The `status`, `doctor`, `presets` and `config validate` commands accept `--json`."
+        },
+        {
+          "type": "p",
+          "text": "Both `serve` and `up` accept `--log-level` (`debug`, `info`, `warn`, `error` or `silent`), `--log-format` (`pretty` or `json`) and `--log-file <path>`. These override `PHAEDRA_LOG_LEVEL`, `PHAEDRA_LOG_FORMAT` and `PHAEDRA_LOG_FILE` respectively."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Start with structured console logs",
+          "text": "./phaedra serve --log-level info --log-format json"
+        },
+        {
+          "type": "h2",
+          "id": "exit",
+          "text": "Exit codes"
+        },
+        {
+          "type": "p",
+          "text": "`0` means success. `1` means failure or a failed check. `2` signals a usage error. For `status`, `3` means stopped and `1` can mean running but not responding. A healthy gateway does not prove that inference works."
+        }
+      ]
+    },
+    {
+      "section": "Operations",
+      "slug": "console",
+      "title": "Console & metrics",
+      "summary": "Trace a request from route selection to provider usage without storing its prompt in a gateway log.",
+      "blocks": [
+        {
+          "type": "h2",
+          "id": "connect",
+          "text": "Connect to the dashboard"
+        },
+        {
+          "type": "p",
+          "text": "Open the Dashboard address printed by `up`, normally `http://127.0.0.1:8787/`. Use the token from the same installation. This console and its interactive API reference ship with Phaedra. Local access works offline, although remote providers still need a connection."
+        },
+        {
+          "type": "h2",
+          "id": "views",
+          "text": "Find the right view"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Overview shows activity and provider usage. Look for a growing queue before increasing concurrency.",
+            "Providers shows local attempt counters and cooldowns, not the balance on a cloud account.",
+            "Models lists concrete IDs, virtual routes and declared capabilities. Select a route to see its candidate order.",
+            "Playground sends requests you authorize. Inspect latency, status, model and reported usage, or copy a client example.",
+            "Configuration validates and exports a filtered draft. Save it locally and restart the gateway to apply changes."
+          ]
+        },
+        {
+          "type": "note",
+          "title": "Development preview",
+        "text": "The gallery shows the next console, not the RC.1 download. Its Operations, Routing, Providers, Request Lab and Settings workspaces cover the same gateway tasks. Traffic can show recent gateway-wide metadata when you opt in through the local configuration; it does not store prompts or replies."
+      },
+      {
+        "type": "note",
+        "title": "History is temporary",
+          "text": "The console keeps the latest 20 Playground requests in browser memory. Disconnecting or reloading clears them. This is not a transcript of requests from your other applications."
+        },
+        {
+          "type": "h2",
+          "id": "trace",
+          "text": "Trace one slow request"
+        },
+        {
+          "type": "p",
+          "text": "Record `x-request-id` and `x-gateway-model` from the response. Find that request ID in the gateway terminal to check for skipped providers, rejected attempts and failover. A routed request can cause several provider attempts."
+        },
+        {
+          "type": "p",
+          "text": "For streams, the HTTP duration measures the initial response, not total generation time. Use debug logging to investigate stream completion or interruption. Keep diagnostics private and share only redacted details."
+        },
+        {
+          "type": "h2",
+          "id": "metrics",
+          "text": "Read the counters"
+        },
+        {
+          "type": "p",
+          "text": "Use the gateway token with `GET /gateway/metrics` for JSON or `GET /metrics` for Prometheus. The latter includes HTTP counters for this running process and provider counters backed by the local usage ledger."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect the JSON snapshot",
+          "text": "token=\"$(./phaedra token)\"\ncurl -sS http://127.0.0.1:8787/gateway/metrics \\\n  -H \"Authorization: Bearer $token\""
+        },
+        {
+          "type": "list",
+          "items": [
+            "`phaedra_http_requests_total` groups calls by route, method and status.",
+            "`phaedra_scheduler_active` and `phaedra_scheduler_queued` separate running work from waiting requests.",
+            "`phaedra_provider_attempts_total` and `phaedra_provider_failures_total` count upstream attempts, not user messages.",
+            "`phaedra_provider_cooldown` is 1 while a provider is cooling down. Token counters reflect usage reported by upstream providers."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "If `metricsWriteFailed` is true, investigate the ledger location, permissions and free space before relying on the counters. Follow the [state recovery guidance](/docs/security/#backup)."
+        }
+      ]
+    },
+    {
+      "section": "Operations",
+      "slug": "security",
+      "title": "Security & state",
+      "summary": "Keep the gateway and its data private. Public documentation and the local gateway serve different purposes.",
+      "blocks": [
+        {
+          "type": "h2",
+          "id": "boundary",
+          "text": "What stays local?"
+        },
+        {
+          "type": "p",
+          "text": "Phaedra binds to `127.0.0.1` and checks the HTTP Host. The console, usage database and API reference live on your computer. Models run wherever the selected provider performs inference. A cloud model or relay can receive prompts, tool output and images."
+        },
+        {
+          "type": "note",
+          "title": "Use a trusted machine",
+          "text": "Do not expose the gateway through a public reverse proxy, tunnel or port forwarding. The local token also permits management operations. Do not put it in a public frontend, browser bundle or shared client."
+        },
+        {
+          "type": "p",
+          "text": "For sensitive workloads, check every provider’s location. Keep `allowCloudFallback` off, mark relays `localInference: false` and select a verified local model. Remove cloud providers from this configuration if you must rule out direct cloud requests."
+        },
+        {
+          "type": "h2",
+          "id": "credentials",
+          "text": "Keep credentials separate"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Gateway token: clients use this to authenticate to Phaedra. An explicit `PHAEDRA_TOKEN` must be 24 to 512 characters. Generated tokens use 256 bits of randomness.",
+            "Upstream keys: set them in the gateway process environment. `tokenEnv` contains the variable name only. Do not reuse `PHAEDRA_TOKEN`.",
+            "OpenCode password: a separate credential for the optional local server. It is not your gateway token or a provider API key."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Setup writes `state/local-credentials.json` in plaintext. Use a private folder, restrict operating system permissions and keep configuration, state, backups and logs out of source control."
+        },
+        {
+          "type": "p",
+          "text": "Managed `up` uses saved local credentials. Manual `serve` and `token` prefer explicit environment values. If `token` and the console disagree, check for a stale `PHAEDRA_TOKEN` override in the second terminal. Never post its value."
+        },
+        {
+          "type": "h2",
+          "id": "backup",
+          "text": "Back up and restore"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Stop the gateway and any managed provider before copying files. Verify shutdown with `status`.",
+            "Back up `gateway.json`, the entire `state/` directory and any custom state files to a private location. Store required secret values separately in a secure credential store.",
+            "Restore the files into the intended working directory. Preserve the provider IDs and restore environment settings so counters and credentials still match.",
+            "Run `config validate`, start the gateway, and confirm `status` and the provider list before sending a prompt."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The default ledger is `state/usage.sqlite`. `PHAEDRA_STATE` can override its path. Reservations, counters and cooldowns survive restarts. An unreadable ledger stops startup rather than silently resetting quotas. Never run two processes against one ledger."
+        },
+        {
+          "type": "p",
+          "text": "For version-1 JSON imports, see the [state guide](https://github.com/Nxkoo/Phaedra/blob/v0.1.0-rc.1/docs/STATE.md). For a suspected security issue, follow the [private disclosure guidance](https://github.com/Nxkoo/Phaedra/blob/v0.1.0-rc.1/SECURITY.md). Exclude credentials, private prompts and unredacted logs."
+        }
+      ]
+    },
+    {
+      "section": "Operations",
+      "slug": "troubleshooting",
+      "title": "Troubleshooting",
+      "summary": "Check the gateway, credentials, model list and provider in that order. Each check answers a different question.",
+      "blocks": [
+        {
+          "type": "h2",
+          "id": "diagnose",
+          "text": "Narrow down the failure"
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Run in the installation directory",
+          "text": "./phaedra status\n./phaedra config validate\n./phaedra doctor"
+        },
+        {
+          "type": "p",
+          "text": "On Windows use `.\\phaedra.exe` instead of `./phaedra`. For a source installation, use `bun run cli` followed by the command. Doctor may contact configured provider catalogs. None of these checks requests a completion."
+        },
+        {
+          "type": "p",
+          "text": "`GET /health` returning `{\"status\":\"ok\"}` confirms that the gateway responds. Next, connect to the local dashboard and inspect Models. A single short request in Playground checks the remaining provider path."
+        },
+        {
+          "type": "h2",
+          "id": "errors",
+          "text": "What does the status mean?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "`400` · Check the request body or draft against the local `/docs` schema. For Messages, include `max_tokens`.",
+            "`401` or `403` · Confirm the local token, loopback address and upstream authorization. Do not reuse a cloud key as a gateway token.",
+            "`404` · Check the endpoint and copy an exact ID from `/v1/models`. Avoid adding `/v1` twice in your client.",
+            "`413` or `415` · Keep the JSON body within 1 MiB and set `Content-Type: application/json`.",
+            "`422` · Check model capabilities, tool support, structured formats and output limits. Try plain text without streaming to isolate the unsupported option.",
+            "`429` · Check the queue, attempt budget and cooldown in `/gateway/metrics`. Respect `Retry-After` if present.",
+            "`502` · Check that the provider is running, its base URL is correct and it returns the expected response format.",
+            "`503` · Check provider credentials and local usage state. A missing `tokenEnv` value can leave no eligible provider.",
+            "`504` · Check queue wait, provider latency and the total deadline. A timeout can still consume quota."
+          ]
+        },
+        {
+          "type": "h2",
+          "id": "empty",
+          "text": "Why did a successful request return no text?"
+        },
+        {
+          "type": "p",
+          "text": "Check the finish reason and tool calls. Reasoning may have consumed the response budget, the provider may have filtered content, or your app may need to handle a tool request. Try a short prompt. Increase the output limit only after checking the model’s capabilities and cost."
+        },
+        {
+          "type": "h2",
+          "id": "missing",
+          "text": "Why is phaedra/free missing?"
+        },
+        {
+          "type": "p",
+          "text": "Virtual routes appear only when configured candidates exist. Preset drafts start with `free: false`. A cloud-only setup also has no free route when cloud fallback is off. Use the concrete ID or [review your routing policy](/docs/routing/) rather than changing cost flags just to expose a route."
+        },
+        {
+          "type": "h2",
+          "id": "startup",
+          "text": "Why won’t the gateway start?"
+        },
+        {
+          "type": "p",
+          "text": "Check that you are in the installation directory. If a port is occupied, identify the existing service first. Stop only your own gateway, or choose a different gateway port with `serve --port 9000`. Managed OpenCode needs its own free port."
+        },
+        {
+          "type": "p",
+          "text": "If a state lock remains after a crash, verify that its recorded process is gone before any manual recovery. Keep the ledger intact. RC.1 and newer source differ in stale-lock handling; see the [CLI guide](/docs/cli/#lifecycle)."
+        },
+        {
+          "type": "h2",
+          "id": "help",
+          "text": "What should I include in a report?"
+        },
+        {
+          "type": "p",
+          "text": "For an ordinary bug, include the Phaedra version, platform, adapter, redacted request ID, status, expected result and minimal steps with synthetic data in [a GitHub issue](https://github.com/Nxkoo/Phaedra/issues). For a security concern, [report privately](https://github.com/Nxkoo/Phaedra/blob/v0.1.0-rc.1/SECURITY.md). Never attach local credentials or a full state directory."
+        }
+      ]
+    }
+  ]
+}

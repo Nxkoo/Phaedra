@@ -2,6 +2,7 @@ import type { FetchLike, GatewayConfig } from '../contracts.ts';
 import type { Logger } from '../logger.ts';
 import type { Candidate, Scheduler, UsageStore } from '../runtime.ts';
 import type { HttpMetrics } from './metrics.ts';
+import type { RequestActivity } from './activity.ts';
 
 /** Hono environment shared by the app and its route modules. */
 export type AppEnv = { Variables: { requestId: string } };
@@ -16,6 +17,8 @@ export interface GatewayContext {
   scheduler: Scheduler;
   fetcher: FetchLike;
   clock: () => number;
+  startedAt: number;
+  activity: RequestActivity;
   dashboardRoot: string;
   log: Logger;
   metrics: HttpMetrics;
