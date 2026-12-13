@@ -6,6 +6,7 @@ import { silentLogger, type Logger } from '../logger.ts';
 import { Scheduler, UsageStore, registry } from '../runtime.ts';
 import type { AppEnv, GatewayContext } from './context.ts';
 import { HttpMetrics } from './metrics.ts';
+import { RequestActivity } from './activity.ts';
 import { accessLog, hostGuard, requestId, tokenAuth } from './middleware.ts';
 import { dialectOf, errorResponse, json } from './respond.ts';
 import { adminRoutes } from './routes/admin.ts';
@@ -48,13 +49,16 @@ export function createGateway(
     config.providers.map((p) => p.id),
     { path: config.stateFile, legacyPath: config.legacyStateFile, clock },
   );
+  const catalog = registry(config);
   const gw: GatewayContext = {
     config,
-    ...registry(config),
+    ...catalog,
     store,
     scheduler: new Scheduler(config),
     fetcher,
     clock,
+    startedAt: clock(),
+    activity: new RequestActivity(config.captureRequestMetadata === true, catalog.models, clock),
     dashboardRoot,
     log: logger,
     metrics: new HttpMetrics(),

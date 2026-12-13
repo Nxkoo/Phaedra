@@ -13,6 +13,10 @@ export function inferenceRoutes(gw: GatewayContext) {
         data: gw.ids.map((id) => ({ id, object: 'model', created: 0, owned_by: 'phaedra' })),
       }),
     )
-    .post('/chat/completions', (ctx) => completion(ctx.req.raw, 'openai', ctx.get('requestId')))
-    .post('/messages', (ctx) => completion(ctx.req.raw, 'anthropic', ctx.get('requestId')));
+    .post('/chat/completions', gw.activity.capture('openai'), (ctx) =>
+      completion(ctx.req.raw, 'openai', ctx.get('requestId')),
+    )
+    .post('/messages', gw.activity.capture('anthropic'), (ctx) =>
+      completion(ctx.req.raw, 'anthropic', ctx.get('requestId')),
+    );
 }

@@ -68,9 +68,12 @@ Supported text/image blocks, client-side tool use/results, and streaming events 
 | GET | /gateway/usage | Usage snapshot |
 | GET | /gateway/metrics | Usage, scheduler, cooldowns |
 | GET | /gateway/config | Safe configuration view |
+| GET | /gateway/workspace | Atomic dashboard snapshot, build identity, and optional request metadata |
 | POST | /gateway/config/validate | Validate a draft without changing runtime state |
 | POST | /gateway/shutdown | Drain and stop the gateway (used by `phaedra stop`) |
 | GET | /metrics | Prometheus metrics: requests, latency, scheduler, provider usage |
+
+The authenticated workspace response groups the existing metrics, catalog and sanitized config with `version`, `startedAt`, `observedAt` (epoch milliseconds), and `activity`. Request metadata is disabled by default. When enabled, it is a newest-first, 100-entry ring scoped to the running process; it does not contain bodies, tokens or requester identity. For streams, status and duration describe the initial HTTP response, not generation completion.
 
 ## Completion status
 

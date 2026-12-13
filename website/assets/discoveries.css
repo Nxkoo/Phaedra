@@ -1,0 +1,195 @@
+/* Secret routes are page-local. Until earned, there is no extra navigation or layout. */
+[data-relay-glint] button[aria-selected="true"] {
+  text-shadow: 0 0 10px #eeeeeead;
+}
+.relay-key {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 4px 8px 8px;
+  min-height: 44px;
+  padding-inline: 12px;
+  font: 0.8rem / 1.35 var(--mono);
+  color: var(--ink);
+}
+.relay-key::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 58% 40%, 100% 50%, 58% 60%, 50% 100%, 42% 60%, 0 50%, 42% 40%);
+}
+.relay-key:hover {
+  text-decoration: underline;
+}
+.relay-vault {
+  --edge: clamp(14px, 4vw, 26px);
+  width: min(440px, 94vw);
+  max-height: 94dvh;
+  padding: 0 var(--edge) var(--edge);
+  background: var(--surface);
+  box-shadow: 0 30px 90px #0009;
+  overscroll-behavior: contain;
+}
+.relay-head,
+.relay-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.relay-head {
+  color: var(--muted);
+  font: 0.73rem / 1.4 var(--mono);
+  letter-spacing: 0.06em;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.relay-vault h2 {
+  font-size: clamp(1.65rem, 5vw, 2rem);
+  margin-block: 1.25rem 0.6rem;
+}
+.relay-vault p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.relay-vault button {
+  font-size: 0.85rem;
+  white-space: normal;
+  min-width: 44px;
+  min-height: 44px;
+}
+.relay-head button {
+  color: var(--ink);
+  letter-spacing: normal;
+  border-color: transparent;
+  margin-right: -8px;
+}
+.relay-plate {
+  position: relative;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  margin-block: 1.25rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(#383838 0.7px, transparent 1px) center / 13px 13px,
+    #0e0e0e;
+}
+.relay-stars {
+  height: 254px;
+}
+.relay-stars::before {
+  content: "";
+  width: 180px;
+  height: 180px;
+  border: 1px solid #747474;
+  border-radius: 50%;
+  position: absolute;
+  top: 38px;
+}
+.relay-stars::after {
+  content: "";
+  position: absolute;
+  top: 118px;
+  width: 24px;
+  height: 24px;
+  background: #a0a0a0;
+  clip-path: polygon(50% 0, 58% 40%, 100% 50%, 58% 60%, 50% 100%, 42% 60%, 0 50%, 42% 40%);
+}
+.relay-stars button {
+  width: 44px;
+  height: 44px;
+  position: absolute;
+  border-radius: 50%;
+  border-color: #747474;
+  background: var(--surface);
+  font: 0.95rem / 1 var(--mono);
+}
+.relay-stars button:nth-child(1) {
+  top: 17px;
+}
+.relay-stars button:nth-child(2),
+.relay-stars button:nth-child(5) {
+  top: 79px;
+  left: calc(50% + 64px);
+}
+.relay-stars button:nth-child(5) {
+  left: calc(50% - 108px);
+}
+.relay-stars button:nth-child(3),
+.relay-stars button:nth-child(4) {
+  top: 180px;
+  left: calc(50% + 31px);
+}
+.relay-stars button:nth-child(4) {
+  left: calc(50% - 75px);
+}
+.relay-stars button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: white;
+  color: var(--base);
+  box-shadow: 0 0 28px #fff4;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.relay-vault [aria-disabled="true"] {
+  cursor: default;
+}
+.relay-port {
+  grid-template-columns: repeat(4, minmax(44px, 64px));
+  gap: clamp(5px, 2.2vw, 12px);
+  padding: 46px 6px;
+  justify-content: center;
+}
+.relay-port button {
+  font: clamp(1.85rem, 10vw, 2.75rem) / 2 var(--mono);
+  padding-inline: 0;
+  width: 100%;
+  background: linear-gradient(#2d2d2d, #222 49%, #141414 50%, #202020 51%, #282828);
+}
+.relay-port button:hover {
+  border-color: var(--ink);
+}
+.relay-vault [role="status"] {
+  margin-bottom: 1.1rem;
+  font: 0.82rem / 1.45 var(--mono);
+  color: var(--ink);
+}
+.relay-actions button:last-child:not(:first-child) {
+  background: var(--ink);
+  color: var(--base);
+}
+.relay-print svg {
+  width: 100%;
+  display: block;
+  stroke-width: 0.62;
+  stroke: var(--ink);
+  fill: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .relay-key::before,
+  .relay-vault[open],
+  .relay-print svg {
+    animation: relay-expose 0.32s ease-out;
+  }
+  @keyframes relay-expose {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .relay-vault button,
+  .relay-key {
+    transition: none;
+  }
+}

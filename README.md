@@ -1,6 +1,9 @@
 <div align="center">
 
-# Phaedra
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/lockup.svg">
+  <img src="brand/lockup-ink.svg" alt="Phaedra" width="236">
+</picture>
 
 **A local-first AI inference gateway.**<br>
 One OpenAI- and Anthropic-compatible endpoint in front of your local and authorized cloud models,<br>
@@ -16,7 +19,7 @@ with routing, usage limits, observability and a built-in console.
 
 <br>
 
-<img src="docs/screenshots/overview.jpg" alt="Phaedra console overview" width="900">
+<img src="docs/screenshots/overview.jpg" alt="Phaedra Operations workspace with synthetic data" width="900">
 
 </div>
 
@@ -209,6 +212,7 @@ A virtual model is listed by `/v1/models` only when it has candidates. See [Conf
 | `POST /v1/chat/completions` | OpenAI-compatible inference |
 | `POST /v1/messages` | Anthropic-compatible inference |
 | `GET /v1/models` | Routable model IDs |
+| `GET /gateway/workspace` | Authenticated console snapshot and optional process-local request metadata |
 | `GET /gateway/catalog` · `/gateway/metrics` · `/gateway/config` | Catalog, usage and redacted configuration |
 | `POST /gateway/config/validate` | Validate a configuration draft |
 | `GET /metrics` | Prometheus metrics |
@@ -222,15 +226,19 @@ Field support, streaming and errors are covered in the [API reference](docs/API.
 <table>
 <tr>
 <td width="50%"><img src="docs/screenshots/providers.jpg" alt="Providers"><p align="center"><sub>Providers</sub></p></td>
-<td width="50%"><img src="docs/screenshots/models.jpg" alt="Models and virtual routes"><p align="center"><sub>Models and virtual routes</sub></p></td>
+<td width="50%"><img src="docs/screenshots/models.jpg" alt="Models and virtual routes"><p align="center"><sub>Routing</sub></p></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/playground.jpg" alt="Playground"><p align="center"><sub>Playground</sub></p></td>
-<td><img src="docs/screenshots/configuration.jpg" alt="Configuration"><p align="center"><sub>Configuration</sub></p></td>
+<td><img src="docs/screenshots/playground.jpg" alt="Playground"><p align="center"><sub>Request Lab</sub></p></td>
+<td><img src="docs/screenshots/configuration.jpg" alt="Configuration"><p align="center"><sub>Settings</sub></p></td>
 </tr>
 </table>
 
-Inspect providers and models, try requests with measured status, latency and usage, copy reproducible cURL, Python and TypeScript snippets, and validate configuration drafts without touching the running gateway. Only the latest 20 playground requests are kept, in memory. All assets are served locally. Screenshots use a synthetic local provider.
+<p align="center"><img src="docs/screenshots/traffic.jpg" alt="Traffic with separate gateway and browser scopes, using synthetic data" width="900"></p>
+
+Operations shows measured scheduler and ledger data. Routing and Providers surface configured model capabilities and limits. Request Lab keeps up to 20 test requests in browser memory. Traffic can show the latest 100 inference metadata records when explicitly enabled; it never stores prompts or outputs. Settings validates and exports sanitized drafts without changing the running gateway.
+
+These screenshots use synthetic providers and show the development console. The published RC.1 download has the earlier dashboard.
 
 ## CLI
 

@@ -92,6 +92,10 @@ const publicShape = {
   totalTimeoutMs: int(100, 300000).optional(),
   maxAttempts: int(1, 16).optional(),
   allowCloudFallback: z.boolean().optional(),
+  captureRequestMetadata: z
+    .boolean()
+    .optional()
+    .describe('Opt in to a process-local window of inference response metadata. Off by default.'),
   providers: z.array(providerSchema).min(1).max(64),
   routes: z.record(z.string().regex(/^phaedra\/[a-z0-9_-]+$/), z.array(modelId).min(1).max(256)).optional(),
 };

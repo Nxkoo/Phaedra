@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { chatSchema, completionSchema, publicConfigSchema } from '../contracts.ts';
 import { anthropicRequestSchema } from '../protocol/anthropic.ts';
 import { VERSION } from '../version.ts';
+import { activitySchema } from './activity.ts';
 
 type Schema = Record<string, unknown>;
 
@@ -173,6 +174,25 @@ export function openApiDocument() {
           },
         },
       },
+      '/gateway/workspace': {
+        get: {
+          tags: ['Control plane'],
+          summary: 'Read the console workspace in one gateway snapshot',
+          description:
+            'Timestamps are Unix milliseconds. Metrics include persistent usage totals. ' +
+            'Activity is separate: set `captureRequestMetadata: true` in gateway.json and restart to keep ' +
+            'the last 100 authenticated inference HTTP responses in gateway memory, newest first. ' +
+            'Disabled by default. No prompts, completions, client request IDs or error messages are stored in this window. ' +
+            'Streaming rows indicate HTTP acceptance only, not delivery of the full stream.',
+          responses: {
+            '200': jsonBody(ref('Workspace'), 'Current workspace, not cached'),
+            ...commonErrors(openAIError),
+            '413': openAIError(
+              'Combined response exceeds 4 MiB. Read metrics, catalog and config separately.',
+            ),
+          },
+        },
+      },
       '/gateway/config': {
         get: {
           tags: ['Control plane'],
@@ -263,6 +283,20 @@ export function openApiDocument() {
         ChatCompletion: fromZod(completionSchema, 'output'),
         AnthropicMessageRequest: fromZod(anthropicRequestSchema),
         GatewayConfig: fromZod(publicConfigSchema),
+        Workspace: {
+          type: 'object',
+          properties: {
+            version: { type: 'string' },
+            startedAt: { type: 'integer', description: 'Gateway instance start (Unix milliseconds)' },
+            observedAt: { type: 'integer', description: 'Snapshot time (Unix milliseconds)' },
+            metrics: ref('Metrics'),
+            catalog: ref('Catalog'),
+            config: ref('GatewayConfig'),
+            activity: fromZod(activitySchema, 'output'),
+          },
+          required: ['version', 'startedAt', 'observedAt', 'metrics', 'catalog', 'config', 'activity'],
+          additionalProperties: false,
+        },
         AnthropicMessage: {
           type: 'object',
           properties: {

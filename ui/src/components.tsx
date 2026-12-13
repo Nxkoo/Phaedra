@@ -1,7 +1,35 @@
-import { useEffect, useRef, useState, type ReactNode, type ButtonHTMLAttributes } from 'react';
+import lockup from '../../brand/lockup.svg';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type ButtonHTMLAttributes,
+} from 'react';
 import type { InferenceRequest, Run } from './use-console.ts';
 
+export const baseUrl = window.location.port === '5173' ? 'http://127.0.0.1:8787' : window.location.origin;
+
 const icons = {
+  pulse: 'M4 11v2M8 6v12M12 3v18M16 9v6M20 6v12',
+  pause: 'M7 5v14M17 5v14',
+  add: 'M12 4v16M4 12h16',
+  sliders: 'M4 5h3m4 0h9M4 12h8m4 0h4M4 19h3m4 0h9M7 3h4v4H7zM12 10h4v4h-4zM7 17h4v4H7z',
+  flask: 'M9 3h6M10 3v6l-6 9q-1 3 2 3h12q3 0 2-3l-6-9V3M8 14h8',
+  clear: 'M4 5h16M8 5V3h8v2M6 5l1 16h10l1-16M10 10v6M14 10v6',
+  lock: 'M6 10h12a2 2 0 0 1 2 2v8H4v-8a2 2 0 0 1 2-2z M8 10V7a4 4 0 0 1 8 0v3 M12 14v2',
+  side: 'M3 4h18v16H3z M9 4v16',
+  menu: 'M3 6h18 M3 12h18 M3 18h18',
+  book: 'M12 6Q6 3 2 5v14q4-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  server: 'M4 3h16v13H4z M12 16v4 M8 20h8',
+  link: 'M10 8l3-3a4.2 4.2 0 0 1 6 6l-3 3 M8 10l-3 3a4.2 4.2 0 1 0 6 6l3-3 M8 16l8-8',
+  local: 'M3 4h18v12H3z M12 16v4 M7 20h10',
+  cloud: 'M6 18h12a4 4 0 0 0 0-8 6.5 6.5 0 0 0-12.8 1A3.5 3.5 0 0 0 6 18z',
+  route: 'M2 12h5q4 0 4-4 0-3 4-3h6m-3-3 3 3-3 3M7 12q4 0 4 4 0 3 4 3h6m-3-3 3 3-3 3',
+  next: 'M4 12h16 M14 6l6 6-6 6',
+  clock: 'M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20zM12 6v6l4 2',
+  meter: 'M3 19V9 M9 19V4 M15 19v-7 M21 19V6',
   overview: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   providers: 'M4 4h16v6H4z M4 14h16v6H4z M7 7h.01 M7 17h.01 M11 7h6 M11 17h6',
   models: 'm12 3 9 5-9 5-9-5 9-5z M3 12l9 5 9-5 M3 16l9 5 9-5',
@@ -21,7 +49,7 @@ const icons = {
   info: 'M12 10v6 M12 7h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z',
 };
 export type IconName = keyof typeof icons;
-export function Icon({ name, className = 'size-4' }: { name: IconName; className?: string }) {
+export function Icon({ name, className = 'icon' }: { name: IconName; className?: string }) {
   return (
     <svg
       aria-hidden="true"
@@ -37,97 +65,127 @@ export function Icon({ name, className = 'size-4' }: { name: IconName; className
     </svg>
   );
 }
+
+export function Mark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor" className="mark">
+      <path d="M2 26V15C2 7.5 7.5 2 15 2H30L22 10H16C12 10 10 12 10 16V18ZM30 6V17C30 24.5 24.5 30 17 30H2L10 22H16C20 22 22 20 22 16V14ZM12 16L16 12L20 16L16 20Z" />
+    </svg>
+  );
+}
 export function Brand() {
   return (
-    <div className="flex items-center gap-2.5">
-      <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" className="size-8 shrink-0">
-        <path d="M5 27V5h13l9 7-9 7H5" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" />
-        <path d="M12 11h7l3 2.5-3 2.5h-7" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      </svg>
-      <div>
-        <div className="text-lg font-semibold tracking-[-0.07em] leading-none">phaedra.</div>
-      </div>
+    <div className="brand" aria-label="Phaedra">
+      <img alt="Phaedra" width="139" height="28" src={lockup} />
     </div>
   );
 }
 export function Button({
   children,
   icon,
-  primary = false,
+  primary,
   className = '',
   type = 'button',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: IconName; primary?: boolean }) {
   return (
-    <button type={type} className={'button ' + (primary ? 'button-primary ' : '') + className} {...props}>
+    <button
+      type={type}
+      className={'btn ' + (primary ? 'primary ' : '') + (children ? '' : 'icon-button ') + className}
+      {...props}
+    >
       {icon && <Icon name={icon} />}
-      {children}
+      {children && <span>{children}</span>}
     </button>
   );
 }
-export function Panel({
-  title,
-  description,
-  action,
-  children,
+export function CopyButton({
+  value,
+  label = 'Copy',
+  compact = false,
 }: {
-  title: string;
-  description?: string;
-  action?: ReactNode;
-  children: ReactNode;
+  value: string;
+  label?: string;
+  compact?: boolean;
 }) {
-  return (
-    <section className="panel min-w-0">
-      <div className="panel-heading flex min-h-10 flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-        <div className="min-w-0">
-          <h2 className="font-medium text-[13px] text-ink">{title}</h2>
-          {description && <p className="mt-1 text-xs text-muted">{description}</p>}
-        </div>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-export function Pill({ children, active = false }: { children: ReactNode; active?: boolean }) {
-  return <span className={'pill ' + (active ? 'pill-active' : '')}>{children}</span>;
-}
-export function Empty({ title, text, icon = 'activity' }: { title: string; text?: string; icon?: IconName }) {
-  return (
-    <div className="flex min-h-16 flex-wrap items-center justify-center gap-2 px-4 py-3 text-center">
-      <span className="flex size-7 items-center justify-center rounded-md border border-line bg-raised text-muted">
-        <Icon name={icon} />
-      </span>
-      <span className="text-sm text-ink">{title}</span>
-      {text && <p className="w-full text-xs leading-relaxed text-muted">{text}</p>}
-    </div>
-  );
-}
-export function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const ref = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(ref.current), []);
   async function copy() {
-    clearTimeout(timer.current);
+    clearTimeout(ref.current);
     try {
       await navigator.clipboard.writeText(value);
       setStatus('copied');
     } catch {
       setStatus('error');
     }
-    timer.current = setTimeout(() => setStatus('idle'), 1800);
+    ref.current = setTimeout(() => setStatus('idle'), 1800);
   }
+  const text = status === 'copied' ? 'Copied' : status === 'error' ? 'Copy unavailable' : label;
   return (
-    <Button icon={status === 'copied' ? 'check' : 'copy'} onClick={() => void copy()}>
-      {status === 'copied' ? 'Copied' : status === 'error' ? 'Copy unavailable' : label}
+    <Button
+      icon={status === 'copied' ? 'check' : status === 'error' ? 'info' : 'copy'}
+      aria-label={text}
+      aria-live="polite"
+      title={text}
+      className={compact ? 'ghost' : 'copy'}
+      onClick={() => void copy()}
+    >
+      {compact ? undefined : text}
     </Button>
+  );
+}
+export function Panel({
+  title,
+  icon,
+  action,
+  children,
+  className = '',
+}: {
+  title: string;
+  icon?: IconName;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={'panel ' + className}>
+      <div className="panel-head">
+        <h2>
+          {icon && <Icon name={icon} />}
+          {title}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+export function Empty({
+  title,
+  text,
+  icon = 'activity',
+  action,
+}: {
+  title: string;
+  text?: string;
+  icon?: IconName;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="empty">
+      <Icon name={icon} />
+      <strong>{title}</strong>
+      {text && <p>{text}</p>}
+      {action}
+    </div>
   );
 }
 export function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="min-w-0">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-1.5 break-words text-sm text-ink">{children}</dd>
+    <div className="detail">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
     </div>
   );
 }
@@ -140,15 +198,19 @@ export function Inspector({
 }: {
   title: string;
   subtitle: string;
-  badge?: ReactNode;
+  badge: ReactNode;
   close: () => void;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const initial = document.activeElement;
     const dialog = ref.current;
     dialog?.showModal();
-    return () => dialog?.close();
+    return () => {
+      dialog?.close();
+      if (initial instanceof HTMLElement && initial.isConnected) initial.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog
@@ -163,32 +225,27 @@ export function Inspector({
         if (e.target === e.currentTarget) close();
       }}
     >
-      <div className="flex min-h-full flex-col">
-        <header className="border-b border-line p-5">
-          <div className="mb-5 flex items-center justify-between">
-            <span className="flex items-center gap-2 text-xs text-muted">
-              <Icon name="activity" /> Inspector
-            </span>
-            <Button aria-label="Close inspector" icon="close" onClick={close} />
-          </div>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 id="inspector-title" className="break-words text-lg font-medium tracking-tight">
-                {title}
-              </h2>
-              <p className="mt-1 text-xs text-muted">{subtitle}</p>
-            </div>
-            {badge}
-          </div>
-        </header>
-        <div className="space-y-6 p-5">{children}</div>
+      <div className="drawer">
+        <div className="drawer-bar">
+          <span>{subtitle}</span>
+          <Button aria-label="Close inspector" className="ghost" icon="close" onClick={close} />
+        </div>
+        <div className="drawer-title">
+          <h2 id="inspector-title">{title}</h2>
+          {badge}
+        </div>
+        {children}
       </div>
     </dialog>
   );
 }
 export function RunStatus({ run }: { run: Run }) {
   return (
-    <Pill active={run.phase === 'success'}>
+    <span
+      className={
+        'badge ' + (run.phase === 'success' ? 'positive' : run.phase === 'running' ? 'warning' : 'negative')
+      }
+    >
       {run.phase === 'running'
         ? 'Running'
         : run.phase === 'success'
@@ -196,15 +253,12 @@ export function RunStatus({ run }: { run: Run }) {
           : run.status
             ? run.status + ' Error'
             : 'Failed'}
-    </Pill>
+    </span>
   );
 }
 export function CodeTabs({ request }: { request: InferenceRequest }) {
   const [language, setLanguage] = useState<'cURL' | 'Python' | 'TypeScript'>('cURL');
-  const endpoint =
-    window.location.port === '5173'
-      ? 'http://127.0.0.1:8787/v1/chat/completions'
-      : window.location.origin + '/v1/chat/completions';
+  const endpoint = baseUrl + '/v1/chat/completions';
   const payload = JSON.stringify(request, null, 2);
   const shell = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'";
   const codes = {
@@ -226,34 +280,69 @@ export function CodeTabs({ request }: { request: InferenceRequest }) {
       payload +
       '),\n});\nconsole.log(await response.json());',
   };
+
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-base">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-2">
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Request language">
+    <div className="snippet">
+      <div className="snippet-top">
+        <div className="segmented" role="group" aria-label="Request language">
           {(['cURL', 'Python', 'TypeScript'] as const).map((name) => (
             <button
               key={name}
               type="button"
               aria-pressed={language === name}
-              className={
-                'rounded px-2.5 py-1.5 text-xs ' +
-                (language === name ? 'bg-raised text-ink' : 'text-muted hover:text-ink')
-              }
               onClick={() => setLanguage(name)}
             >
               {name}
             </button>
           ))}
         </div>
-        <CopyButton value={codes[language]} />
+        <CopyButton value={codes[language]} compact label="Copy code" />
       </div>
-      <div className="flex items-center gap-2 border-b border-line px-3 py-2.5 font-mono text-xs">
-        <Pill>POST</Pill>
-        <span className="text-muted">/v1/chat/completions</span>
-      </div>
-      <pre className="max-h-[32rem] overflow-auto p-4 font-mono text-xs leading-6 text-[#d0d0d0]">
-        {codes[language]}
-      </pre>
+      <pre>{codes[language]}</pre>
+    </div>
+  );
+}
+
+export function Search({
+  name,
+  value,
+  update,
+}: {
+  name: string;
+  value: string;
+  update: (s: string) => void;
+}) {
+  return (
+    <div className="search">
+      <Icon name="search" />
+      <input
+        type="search"
+        aria-label={name}
+        placeholder={name}
+        value={value}
+        onChange={(e) => update(e.target.value)}
+      />
+    </div>
+  );
+}
+export function Segments<T extends string>({
+  name,
+  options,
+  value,
+  update,
+}: {
+  name: string;
+  options: readonly T[];
+  value: T;
+  update: (next: T) => void;
+}) {
+  return (
+    <div className="segmented" role="group" aria-label={name}>
+      {options.map((option) => (
+        <button key={option} aria-pressed={value === option} onClick={() => update(option)}>
+          {option}
+        </button>
+      ))}
     </div>
   );
 }
