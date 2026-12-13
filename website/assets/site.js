@@ -1,4 +1,13 @@
 document.documentElement.classList.add('js');
+// Honor bookmarks from before /docs/ became the guide directory.
+function followInstallBookmark() {
+  const section = document.getElementById(location.hash.slice(1));
+  if (section?.matches('.install-links a')) location.replace(section.href);
+}
+if (document.querySelector('.install-links')) {
+  if (location.hash) followInstallBookmark();
+  window.addEventListener('hashchange', followInstallBookmark);
+}
 for (const group of document.querySelectorAll('[data-switcher]')) {
   const list = group.querySelector('.switcher');
   const buttons = [...list.querySelectorAll('button')];

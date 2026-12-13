@@ -13,7 +13,7 @@ export function serve(port = 4173) {
       if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 });
       // Serve only generated routes and named public assets. Never expose a checkout.
       const route = /^\/(docs\/(?:[a-z0-9-]+\/)?)?(?:index\.html)?$/.test(pathname);
-      const asset = /^\/(assets\/[a-z0-9-]+\.(svg|jpg|js|css|json)|sitemap\.xml|robots\.txt|404\.html)$/.test(
+      const asset = /^\/(assets\/[a-z0-9-]+\.(svg|jpg|png|js|css|json)|sitemap\.xml|robots\.txt|404\.html)$/.test(
         pathname,
       );
       const file = Bun.file(join(root, pathname, pathname.endsWith('/') ? 'index.html' : ''));

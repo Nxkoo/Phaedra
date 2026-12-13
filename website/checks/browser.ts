@@ -42,7 +42,7 @@ try {
   });
   for (const width of widths) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 960 });
-    for (const path of ['/', ...content.pages.map((page) => '/docs/' + page.slug + '/')]) {
+    for (const path of ['/', '/docs/', ...content.pages.map((page) => '/docs/' + page.slug + '/')]) {
       const response = await page.goto(path);
       assert.equal(response?.status(), 200);
       const layout = await page.evaluate(() => {
@@ -56,13 +56,21 @@ try {
       });
       assert.equal(layout.width, layout.actual, path + ' at ' + width + ': ' + JSON.stringify(layout));
       assert.equal(layout.overflow.length, 0, path + ' at ' + width + ': ' + JSON.stringify(layout));
-      if ((width === 1440 || width === 390) && (path === '/' || path === '/docs/getting-started/')) {
-        await page.screenshot({
-          path: join(folder, (path === '/' ? 'home' : 'docs') + '-' + width + '.png'),
-        });
+      if ((width === 1440 || width === 390) && ['/', '/docs/', '/docs/getting-started/'].includes(path)) {
+        const label = path === '/' ? 'home' : path === '/docs/' ? 'directory' : 'docs';
+        await page.screenshot({ path: join(folder, label + '-' + width + '.png') });
       }
     }
   }
+  await page.goto('/docs/#install');
+  await page.waitForURL('**/docs/getting-started/#install');
+  await page.locator('.crumbs a[href="/docs/"]').click();
+  assert.equal(new URL(page.url()).pathname, '/docs/');
+  await page.goto('/docs/#prerequisites');
+  await page.waitForURL('**/docs/getting-started/#prerequisites');
+  await page.locator('.crumbs a[href="/docs/"]').click();
+  await page.locator('.guide-link[href="/docs/api/"]').click();
+  assert.equal(new URL(page.url()).pathname, '/docs/api/');
   await page.goto('/');
   await page.getByRole('link', { name: 'Console', exact: true }).click();
   assert.equal(new URL(page.url()).hash, '#console');
@@ -145,12 +153,16 @@ try {
   await plain.locator('.doc-nav summary').click();
   await plain.locator('.doc-nav details a[href="/docs/cli/"]').click();
   assert.equal(new URL(plain.url()).pathname, '/docs/cli/');
+  await plain.locator('.crumbs a[href="/docs/"]').click();
+  assert.equal(await plain.locator('.guide-link:visible').count(), content.pages.length);
+  await plain.locator('.install-links a#install').click();
+  assert.equal(plain.url(), server.url.origin + '/docs/getting-started/#install');
   await staticContext.close();
 
   assert.deepEqual(problems, []);
   console.info(
     'Passed: ' +
-      (content.pages.length + 1) +
+      (content.pages.length + 2) +
       ' pages at ' +
       widths.join(', ') +
       'px; navigation, screenshots, keyboard tabs, copy, documentation search, network isolation, clipboard fallback, unavailable search and JavaScript disabled. Captures in dist/website-check/.',

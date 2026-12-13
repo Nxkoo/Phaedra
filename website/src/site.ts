@@ -1,7 +1,6 @@
-import { codeBlock, esc } from './docs.ts';
+import { codeBlock, type Page } from './docs.ts';
+import { github, metadata } from './metadata.ts';
 
-export const domain = 'https://phaedra.nxkoo.dev';
-export const github = 'https://github.com/Nxkoo/Phaedra';
 const version = 'v0.1.0-rc.1';
 const release = github + '/releases/tag/' + version;
 
@@ -24,9 +23,9 @@ const icon = (name: keyof typeof paths) =>
   `<svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[name]}"/></svg>`;
 
 const brand =
-  '<a class="brand" href="/" aria-label="Phaedra home"><img class="brand-lockup" src="/assets/lockup.svg" width="139" height="28" alt=""></a>';
+  '<a class="brand" href="/" aria-label="Phaedra home"><img class="brand-lockup" src="/assets/lockup.svg" width="139" height="28" alt="Phaedra"></a>';
 const nav = (isDoc: boolean) =>
-  `<a href="/#console">Console</a><a href="/#connect">Integrations</a><a href="/docs/getting-started/"${isDoc ? ' aria-current="true"' : ''}>Docs</a>`;
+  `<a href="/#console">Console</a><a href="/#connect">Integrations</a><a href="/docs/"${isDoc ? ' aria-current="true"' : ''}>Docs</a>`;
 const search = `<dialog id="search" aria-label="Search documentation">
   <form method="dialog">
     <label for="query">${icon('search')}</label>
@@ -37,7 +36,7 @@ const search = `<dialog id="search" aria-label="Search documentation">
   <div id="results"></div>
 </dialog>`;
 
-export function layout(title: string, description: string, route: string, content: string) {
+export function layout(title: string, description: string, route: string, content: string, guide?: Page) {
   const isDoc = route.startsWith('/docs/');
   return `<!doctype html>
 <html lang="en">
@@ -48,16 +47,7 @@ export function layout(title: string, description: string, route: string, conten
   <meta name="theme-color" content="#0d0f12">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>${esc(title)}</title>
-  <meta name="description" content="${esc(description)}">
-  ${route ? '<link rel="canonical" href="' + domain + route + '">' : '<meta name="robots" content="noindex">'}
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Phaedra">
-  <meta property="og:title" content="${esc(title)}">
-  <meta property="og:description" content="${esc(description)}">
-  <meta property="og:url" content="${domain + route}">
-  <meta property="og:image" content="${domain}/assets/models.jpg">
-  <meta property="og:image:alt" content="Phaedra model catalog with demo data">
+  ${metadata(title, description, route, guide)}
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
   <link rel="stylesheet" href="/assets/motion.css">
@@ -83,7 +73,7 @@ export function layout(title: string, description: string, route: string, conten
   <footer><div class="shell foot">
     ${brand}
     <span>By <a href="https://github.com/Nxkoo">Nxkoo</a> · <a href="${github}/blob/main/LICENSE">MIT license</a></span>
-    <nav aria-label="Footer"><a href="/docs/getting-started/">Documentation</a><a href="${github}/releases">Releases</a><a href="${github}/issues">Issues</a><a href="${github}">GitHub ${icon('open')}</a></nav>
+    <nav aria-label="Footer"><a href="/docs/">Documentation</a><a href="${github}/releases">Releases</a><a href="${github}/issues">Issues</a><a href="${github}">GitHub ${icon('open')}</a></nav>
   </div></footer>
   ${search}
 </body>
@@ -179,7 +169,7 @@ function connect() {
     <div class="shell bridge">
       <div class="explain">
         <h2 id="connect-title">Keep your SDK.</h2>
-        <p>Point your client at Phaedra and use a model ID from the console. Choose a specific model or let a route pick one for each request.</p>
+        <p>Point your client at Phaedra and use a model ID from the console. The <a href="/docs/api/">HTTP API</a> accepts Chat Completions and Messages requests.</p>
         <p>These examples need a gateway token in <code>PHAEDRA_TOKEN</code> and a free local model eligible for <code>phaedra/local</code>.</p>
         <a class="inline" href="/docs/first-request/">Make your first request ${icon('arrow')}</a>
       </div>
@@ -210,7 +200,7 @@ export const home = `<main id="main">
     <div>
       <a class="version" href="${release}"><span>${version}</span> Early access ${icon('open')}</a>
       <h1>One gateway for<br>your AI models.</h1>
-      <p>Route requests to local and cloud models from your own machine. Connect with the OpenAI or Anthropic SDK and manage usage in one place.</p>
+      <p>Phaedra runs on your machine. Route requests from the OpenAI or Anthropic SDK to local and cloud models, and set limits for each provider.</p>
       <div class="actions">
         <a class="button primary" href="${release}">${icon('download')} Download</a>
         <a class="button" href="/docs/getting-started/">Quickstart ${icon('arrow')}</a>
@@ -228,4 +218,4 @@ export const home = `<main id="main">
   </section>
 </main>`;
 export const missing = `<main id="main" class="shell lost"><div class="eyebrow">404</div><h1>Page not found</h1><p>The requested page is not available. Try searching the docs or return to Phaedra.</p>
-  <div class="actions"><a class="button primary" href="/">Back home</a><a class="button" href="/docs/getting-started/">Read the docs ${icon('arrow')}</a></div></main>`;
+  <div class="actions"><a class="button primary" href="/">Back home</a><a class="button" href="/docs/">Read the docs ${icon('arrow')}</a></div></main>`;

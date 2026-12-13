@@ -3,7 +3,8 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { rich, validate, type Page } from '../src/docs.ts';
 import { serve } from '../src/preview.ts';
-import { domain, gallery } from '../src/site.ts';
+import { domain, metadata } from '../src/metadata.ts';
+import { gallery } from '../src/site.ts';
 import content from '../docs/content.json';
 
 const output = join(import.meta.dir, '../dist');
@@ -20,7 +21,8 @@ beforeAll(async () => {
 const url = (path: string) => new URL(path, server.url);
 const html = async (route: string) => await (await fetch(url(route))).text();
 const docs = content.pages.map((page) => '/docs/' + page.slug + '/');
-const urls = ['/', '/docs/', ...docs, '/404.html'];
+const routes = ['/', '/docs/', ...docs];
+const urls = [...routes, '/404.html'];
 afterAll(() => {
   server?.stop(true);
 });
@@ -38,6 +40,7 @@ describe('public output', () => {
       ...[
         'search.json',
         'mark.svg',
+        'share.png',
         'favicon.svg',
         'lockup.svg',
         'gateway.svg',
@@ -58,10 +61,92 @@ describe('public output', () => {
     expect(actual.sort()).toEqual([...expected].sort());
     for (const filename of actual) expect((await fetch(url('/' + filename))).ok).toBeTrue();
     const sitemap = await html('/sitemap.xml');
-    for (const route of ['/', ...docs]) expect(sitemap).toContain('<loc>' + domain + route + '</loc>');
-    expect(sitemap).not.toContain('404');
+    const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+    expect(locations.sort()).toEqual(routes.map((path) => domain + path).sort());
     expect(await html('/robots.txt')).toContain(domain + '/sitemap.xml');
   });
+  test('each sitemap entry has a unique title, description and matching search and share URLs', async () => {
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    for (const path of routes) {
+      const response = await fetch(url(path), { redirect: 'manual' });
+      expect(response.status).toBe(200);
+      const body = await response.text();
+      const one = (pattern: RegExp) => {
+        const matches = [...body.matchAll(pattern)];
+        expect(matches.length).toBe(1);
+        return matches[0][1];
+      };
+      const title = one(/<title>([^<]+)<\/title>/g);
+      const description = one(/<meta name="description" content="([^"]+)">/g);
+      titles.add(title);
+      descriptions.add(description);
+      expect(one(/<link rel="canonical" href="([^"]+)">/g)).toBe(domain + path);
+      expect(body).not.toMatch(/<meta name="robots"[^>]*noindex/);
+      expect(body).toContain(`<meta property="og:url" content="${domain + path}">`);
+      expect(body).toContain('<meta name="twitter:card" content="summary_large_image">');
+      for (const tag of ['property="og:', 'name="twitter:']) {
+        expect(body).toContain(`<meta ${tag}title" content="${title}">`);
+        expect(body).toContain(`<meta ${tag}description" content="${description}">`);
+        expect(body).toContain(`<meta ${tag}image" content="${domain}/assets/share.png">`);
+      }
+      expect(body).toContain('<meta property="og:image:width" content="1200">');
+      expect(body).toContain('<meta property="og:image:height" content="630">');
+      const data = JSON.parse(one(/<script type="application\/ld\+json">([^<]+)<\/script>/g));
+      expect(data['@context']).toBe('https://schema.org');
+      expect(data.url).toBe(domain + path);
+      if (path === '/') {
+        expect(data['@type']).toBe('WebSite');
+        expect(data.name).toBe('Phaedra');
+        expect(body).toContain('href="/docs/"');
+      } else {
+        const guide = content.pages.find((page) => '/docs/' + page.slug + '/' === path);
+        expect(data['@type']).toBe(guide ? 'WebPage' : 'CollectionPage');
+        expect(data.breadcrumb['@type']).toBe('BreadcrumbList');
+        const trail = [
+          { name: 'Phaedra', path: '/' },
+          { name: 'Docs', path: '/docs/' },
+          ...(guide ? [{ name: guide.title, path }] : []),
+        ];
+        expect(data.breadcrumb.itemListElement).toEqual(
+          trail.map(({ name, path }, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name,
+            item: domain + path,
+          })),
+        );
+        expect(body).toContain('aria-label="Breadcrumb"');
+      }
+    }
+    expect(titles.size).toBe(routes.length);
+    expect(descriptions.size).toBe(routes.length);
+    const card = await fetch(url('/assets/share.png'));
+    expect(card.headers.get('content-type')).toContain('image/png');
+    const bytes = new DataView(await card.arrayBuffer());
+    expect(bytes.getUint32(0)).toBe(0x89504e47);
+    expect(bytes.getUint32(16)).toBe(1200);
+    expect(bytes.getUint32(20)).toBe(630);
+  });
+
+  test('the directory links to each guide and preserves all installation bookmarks', async () => {
+    const body = await html('/docs/');
+    const links = [...body.matchAll(/class="guide-link" href="([^"]+)"/g)].map((match) => match[1]);
+    expect(links.sort()).toEqual([...docs].sort());
+    for (const block of content.pages[0].blocks) {
+      if (block.type === 'h2') expect(body).toContain(`id="${block.id}" href="${docs[0]}#${block.id}"`);
+    }
+  });
+
+  test('a guide summary cannot close the structured data block', () => {
+    const description = '</script><script>alert(1)</script> & "test"';
+    const markup = metadata('Title', description, '/docs/');
+    expect(markup.match(/<\/script>/gi)).toHaveLength(1);
+    expect(markup).not.toContain('<script>');
+    const record = markup.match(/<script type="application\/ld\+json">([^<]+)<\/script>/);
+    expect(JSON.parse(record![1]).description).toBe(description);
+  });
+
   test('reports 404 for missing and non-public resources; accepts clean routes', async () => {
     for (const path of [
       '/missing',
@@ -75,7 +160,10 @@ describe('public output', () => {
     ]) {
       const response = await fetch(url(path));
       expect(response.status).toBe(404);
-      expect(await response.text()).toContain('Page not found');
+      const body = await response.text();
+      expect(body).toContain('Page not found');
+      expect(body).toContain('<meta name="robots" content="noindex">');
+      expect(body).not.toMatch(/rel="canonical"|property="og:|name="twitter:|application\/ld\+json/);
     }
     expect((await fetch(url('/docs/getting-started'), { redirect: 'manual' })).status).toBe(308);
     expect((await fetch(url('/docs'), { redirect: 'manual' })).status).toBe(308);
@@ -120,6 +208,7 @@ describe('public output', () => {
     expect(() => rich('[invalid](javascript:alert)')).toThrow();
     expect(() => rich('[invalid](//test.invalid)')).toThrow();
     const first = content.pages[0] as Page;
+    expect(() => validate([{ ...first, headline: '  ' }])).toThrow();
     expect(() => validate([first, first])).toThrow();
     expect(() => validate([first, { ...first, slug: '../../public' }])).toThrow();
   });

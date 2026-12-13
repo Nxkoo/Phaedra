@@ -60,7 +60,7 @@ A missing browser is not a successful test. Use a browser-equipped environment b
 
 1. Build a preview from the reviewed revision, or upload a local build to a staging host. For a manual upload, put the **contents** of `website/dist` at the site root. The first file should be `/index.html`, not `/dist/index.html`.
 2. Use directory indexes. A direct request for `/docs/api/` must resolve to `docs/api/index.html`. Redirect slashless document paths to the slash form. Do not enable a catch-all rewrite to the home page. The guides are independent HTML documents.
-3. Serve files with their correct types, including JavaScript, CSS, JSON, XML, SVG and JPEG. Use revalidation or short caching for HTML, search data and unversioned assets. Publish them together to avoid mixing old search results with new pages.
+3. Serve files with their correct types, including JavaScript, CSS, JSON, XML, SVG, PNG and JPEG. Use revalidation or short caching for HTML, search data and unversioned assets. Publish them together to avoid mixing old search results with new pages.
 4. Verify the preview first. When ready to go live, add **only** `phaedra.nxkoo.dev` in the static host's custom-domain settings. Follow its domain verification and DNS target for that exact hostname. Leave the apex and unrelated records untouched. Wait for a valid HTTPS certificate before announcing the site.
 5. Repeat the checks below over HTTPS. Keep the previous working static artifact or host revision for rollback. If a deployment fails, restore that artifact and invalidate stale cached responses. Do not roll back the gateway or modify user data.
 
@@ -71,14 +71,15 @@ The host must serve this site at the **root of a hostname**, not a project path 
 - Check the home page, the mobile navigation, the console screenshot viewer, the installation examples and the links to GitHub. Confirm the screenshots contain only synthetic data.
 - Open `/docs/`, then reload a deep link such as `/docs/routing/#custom`. Test previous/next, keyboard navigation, copy, search and the 404 recovery links. Check both a phone viewport and a desktop window.
 - Inspect the public artifact. It should contain static pages, assets, the search index, robots file and sitemap. There must be no live gateway settings, secret values, local absolute paths, environment files or development state. Text references to local paths and variable **names** in guides are intentional.
-- Verify the origin used by canonical links, social previews, `robots.txt` and `sitemap.xml`. Confirm network requests for local site features stay on the same origin and no page contacts a user's loopback server.
+- Check the final URL after following redirects from `/docs/api` and `/docs/api/index.html`: both should land on `/docs/api/`. The sitemap should list the homepage, the guide directory and every guide once, not the error page or file aliases. Check that each URL has a matching canonical and social URL. Confirm that `/docs/#install` still leads to the installation instructions.
+- Inspect the homepage's site name and the guides' breadcrumbs in the rendered HTML. Confirm `/assets/share.png` serves the 1200 × 630 preview, and that a missing route returns 404 with `noindex` instead of sharing the homepage. Local site features must not contact another origin or a user's loopback server.
 - Confirm that download links target the published release, not an unverified branch or arbitrary binary. Check the platform archives and checksum manifest before updating version text.
 
 For a quick response check, run this against the local preview. Change the base URL only when testing an actual staging or production deployment. Use `curl.exe` for Windows PowerShell if `curl` is an alias.
 
 ```sh
 base=http://127.0.0.1:4173
-for path in / /docs/ /docs/api/ /assets/search.json /sitemap.xml /robots.txt /no-such-page/; do
+for path in / /docs/ /docs/api/ /assets/search.json /assets/share.png /sitemap.xml /robots.txt /no-such-page/; do
   curl -sS -o /dev/null -w '%{http_code} %{url_effective}\n' "$base$path"
 done
 ```
@@ -87,8 +88,8 @@ Expect 200 for each existing file or directory and 404 for the last path.
 
 ## Editing and keeping the docs accurate
 
-- `src/site.ts` defines the site origin, release link, home page and shared layout. `src/build.ts` assembles the output from an explicit set of files. The screenshot source is `docs/screenshots/` at the **repository root**. Keep this directory available during the build.
-- `website/docs/content.json` is the public guide source. Each entry in `pages` has `section`, `slug`, `title`, `summary` and `blocks`. The array order controls navigation. Keep `getting-started` first. Every heading needs a unique, stable `id` within its page.
+- `src/metadata.ts` defines the production origin, social previews and structured data. `src/site.ts` defines the release link, home page and shared layout. `src/build.ts` assembles the output from an explicit set of files. The screenshot source is `docs/screenshots/` at the **repository root**. Keep this directory available during the build.
+- `website/docs/content.json` is the public guide source. Each entry in `pages` has `section`, `slug`, a short navigation `title`, a descriptive `headline`, a plain-text `summary` and `blocks`. Use the headline to name the task and the summary to explain the outcome. The guide directory, page headings, search and link previews use this same copy. The array order controls navigation. Keep `getting-started` first. Every heading needs a unique, stable `id` within its page.
 - Use the existing `p`, `h2`, `list`, `note` and `code` shapes. Prose supports inline code and links. Use `/docs/<slug>/#<id>` for cross-links. Do not embed HTML or credentials. Rebuild instead of editing generated HTML or the search index.
 - Keep examples aligned with `src/cli/commands/`, `src/cli/setup-config.ts`, `src/contracts.ts`, `src/catalog.ts`, `src/runtime.ts`, `src/http/` and the release artifacts. Check CLI help, validate example JSON offline, and exercise request bodies with fixture providers. A mock provider is not proof of live account access.
 - The initial guides target [v0.1.0-rc.1](https://github.com/Nxkoo/Phaedra/releases/tag/v0.1.0-rc.1) ([8757582](https://github.com/Nxkoo/Phaedra/commit/875758242fdff7ef216d717dd548cd62a7f56aa7)). The CLI guide explicitly distinguishes [source revision 99f2920](https://github.com/Nxkoo/Phaedra/commit/99f292026054f860f337469ea2ff47dfeca4bc8b). The source package version alone does not prove a change shipped.

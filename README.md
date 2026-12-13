@@ -15,7 +15,7 @@ with routing, usage limits, observability and a built-in console.
 [![Bun](https://img.shields.io/badge/runtime-Bun%201.4.5%2B-444?logo=bun)](https://bun.com)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux-444)](#install)
 
-[Quick start](#quick-start) · [Use the API](#use-the-api) · [CLI](#cli) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
+[Website](https://phaedra.nxkoo.dev/) · [Guides](https://phaedra.nxkoo.dev/docs/) · [Quick start](#quick-start) · [Use the API](#use-the-api) · [CLI](#cli) · [Documentation](#documentation) · [Changelog](CHANGELOG.md)
 
 <br>
 
