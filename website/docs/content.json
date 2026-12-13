@@ -4,7 +4,8 @@
       "section": "Start here",
       "slug": "getting-started",
       "title": "Getting started",
-      "summary": "Install Phaedra, connect a model and open the console on your own computer.",
+      "headline": "Install the gateway on Windows, macOS or Linux",
+      "summary": "Verify the Phaedra download, connect your first model and open the local console. You can also build the gateway from source with Bun.",
       "blocks": [
         {
           "type": "h2",
@@ -153,7 +154,8 @@
       "section": "Start here",
       "slug": "first-request",
       "title": "First request",
-      "summary": "List the models your gateway exposes, try a local prompt and check which model answered.",
+      "headline": "Send your first request with curl or PowerShell",
+      "summary": "List the models on your gateway, send a local chat request and check which provider answered using the response headers.",
       "blocks": [
         {
           "type": "h2",
@@ -243,7 +245,8 @@
       "section": "Gateway",
       "slug": "providers",
       "title": "Providers",
-      "summary": "Point Phaedra at an existing server or an authorized provider account. A preset fills in an address; you still choose the model.",
+      "headline": "Connect local and cloud model providers",
+      "summary": "Find the API base URL for LM Studio, Ollama, llama.cpp or OpenRouter, configure credentials and check that Phaedra can reach your provider.",
       "blocks": [
         {
           "type": "h2",
@@ -344,7 +347,8 @@
       "section": "Gateway",
       "slug": "routing",
       "title": "Model routing",
-      "summary": "Use a concrete ID to select one model or give clients a stable name that can resolve to several eligible models.",
+      "headline": "Model routing, aliases and fallback",
+      "summary": "Pin a request to one model or create an ordered route. See how capabilities, usage limits and cloud fallback affect which model answers.",
       "blocks": [
         {
           "type": "h2",
@@ -421,7 +425,8 @@
       "section": "Gateway",
       "slug": "configuration",
       "title": "Configuration",
-      "summary": "Set provider policy, concurrency, deadlines and usage limits in a local JSON file.",
+      "headline": "Configure gateway.json and usage limits",
+      "summary": "Start with a working JSON example, set provider limits and request deadlines, then validate your configuration before restarting Phaedra.",
       "blocks": [
         {
           "type": "h2",
@@ -514,7 +519,8 @@
       "section": "Gateway",
       "slug": "opencode",
       "title": "OpenCode V2",
-      "summary": "Use the experimental text adapter with an authorized OpenCode installation on the same computer.",
+      "headline": "Set up the OpenCode V2 adapter",
+      "summary": "Connect an authorized local OpenCode installation, keep both model ID prefixes and check the limits of the experimental text adapter.",
       "blocks": [
         {
           "type": "h2",
@@ -580,7 +586,8 @@
       "section": "Reference",
       "slug": "api",
       "title": "HTTP API",
-      "summary": "Send OpenAI-compatible Chat Completions or Anthropic-compatible Messages to the same local gateway.",
+      "headline": "HTTP API: Chat Completions and Messages",
+      "summary": "Call the OpenAI-compatible Chat Completions and Anthropic-compatible Messages endpoints. Check authentication, streaming and response headers.",
       "blocks": [
         {
           "type": "h2",
@@ -702,7 +709,8 @@
       "section": "Reference",
       "slug": "cli",
       "title": "Command line",
-      "summary": "Run the gateway, inspect providers and validate files from the same working directory.",
+      "headline": "CLI reference and exit codes",
+      "summary": "Start the gateway, inspect providers and validate your configuration from the command line. Check flags, logging options and exit codes.",
       "blocks": [
         {
           "type": "h2",
@@ -803,7 +811,8 @@
       "section": "Operations",
       "slug": "console",
       "title": "Console & metrics",
-      "summary": "Trace a request from route selection to provider usage without storing its prompt in a gateway log.",
+      "headline": "Trace requests with the console and Prometheus",
+      "summary": "Follow a slow request through the gateway, inspect provider attempts and read queue and usage metrics without logging prompts.",
       "blocks": [
         {
           "type": "h2",
@@ -886,7 +895,8 @@
       "section": "Operations",
       "slug": "security",
       "title": "Security & state",
-      "summary": "Keep the gateway and its data private. Public documentation and the local gateway serve different purposes.",
+      "headline": "Gateway security, credentials and backups",
+      "summary": "Check which requests can leave your machine, keep provider keys separate from your gateway token and back up local usage data.",
       "blocks": [
         {
           "type": "h2",
@@ -955,7 +965,8 @@
       "section": "Operations",
       "slug": "troubleshooting",
       "title": "Troubleshooting",
-      "summary": "Check the gateway, credentials, model list and provider in that order. Each check answers a different question.",
+      "headline": "Troubleshoot gateway errors and empty replies",
+      "summary": "Diagnose HTTP status codes, missing models, empty responses and startup failures. Check the gateway and provider separately.",
       "blocks": [
         {
           "type": "h2",
